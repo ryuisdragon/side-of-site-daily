@@ -1,994 +1,793 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>預約守則 — 預約取消政策範本</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>預約守則｜預約取消政策範本產生器</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Hanken+Grotesk:wght@400&family=Libre+Caslon+Text&family=Noto+Sans+TC:wght@400&family=Noto+Serif+TC:wght@400&display=swap">
 <style>
-:root {
-  --ink: #1E1C18;
-  --blue: #2438A6;
-  --paper: #F6F2E8;
-  --line: #D3CCBC;
-  --font-serif: "Libre Caslon Text", "Cactus Classical Serif", "Noto Serif TC", "Songti TC", PMingLiU, serif;
-  --font-sans: "Hanken Grotesk", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --page-margin: clamp(20px, 5.5vw, 96px);
-  --tab-h: 52px;
+:root{
+  --ink:#1E1C18;
+  --paper:#F6F2E8;
+  --blue:#2438A6;
+  --line:#D3CCBC;
+  --serif:"Libre Caslon Text","Cactus Classical Serif","Noto Serif TC","Songti TC",PMingLiU,serif;
+  --sans:"Hanken Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --page-x:clamp(16px,3vw,40px);
+  --max-w:1220px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);scroll-behavior:smooth;scroll-padding-top:48px}
+body{margin:0;font-family:var(--serif);font-size:15px;line-height:1.7;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure,ul{margin:0;padding:0;font-weight:400}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[hidden]{display:none !important}
+
+/* 頂部分頁 */
+.site-nav{position:sticky;top:0;z-index:10;background:var(--paper);font-family:var(--sans);font-size:13px;line-height:1}
+.site-nav-inner{max-width:var(--max-w);margin:0 auto;height:42px;padding:0 var(--page-x);display:flex;align-items:center;justify-content:space-between}
+.site-name{opacity:.66}
+.tabs{display:flex;gap:clamp(18px,2.4vw,32px)}
+.tabs a{padding:13px 0;color:var(--ink);opacity:.66;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:6px;transition:opacity .25s ease}
+.tabs a:hover{opacity:1}
+.tabs a[aria-current]{opacity:1;text-decoration-color:currentColor}
+
+.page{max-width:var(--max-w);margin:0 auto;padding:0 var(--page-x) 32px}
+
+/* 精簡頁首 */
+.hero{padding:8px 0 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:clamp(16px,3vw,40px);align-items:center}
+.lead{font-size:16px;max-width:30em}
+.summary{margin-top:6px;font-size:14px;opacity:.82}
+.hero figure{width:150px}
+.hero h1{writing-mode:vertical-rl;font-size:40px;line-height:1;margin-right:-.06em;white-space:nowrap}
+
+svg{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+svg .solid{fill:var(--paper)}
+.drawing{stroke-width:1.4}
+.drawing *{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* 主版面 */
+.body-grid{margin-top:14px;display:grid;grid-template-columns:160px minmax(0,1fr);column-gap:clamp(20px,2.6vw,32px)}
+.side{position:sticky;top:52px;align-self:start}
+.stage{display:grid}
+.stage svg{grid-area:1/1;stroke-width:1.6;opacity:0;transition:opacity .6s ease}
+.stage svg.is-active{opacity:1}
+figcaption{margin-top:6px;font-size:13px;line-height:1.7;min-height:5.1em}
+.side .row{column-gap:12px}
+.side .act{font-size:13.5px;padding:3px 0}
+
+.row{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px;row-gap:0}
+
+/* 純文字動作：滑過浮出底線，啟用後劃出 1.5px 手劃線 */
+.act{background:none;border:0;border-radius:0;padding:4px 0;font-size:15px;line-height:1.5;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:5px;transition:text-decoration-color .25s ease}
+.act:hover{text-decoration-color:currentColor}
+.act span{padding-bottom:2px;background:linear-gradient(currentColor,currentColor) no-repeat 0 96% / 0 1.5px;transition:background-size .6s cubic-bezier(.2,.7,.2,1)}
+.act[aria-pressed="true"]{text-decoration-color:transparent}
+.act[aria-pressed="true"] span{background-size:100% 1.5px}
+
+/* 鋼筆藍只給複製動作；常駐手劃線讓它在每則範本裡最醒目 */
+.copy-btn{color:var(--blue);font-size:19px;padding:6px 0 6px 16px;min-height:40px;white-space:nowrap}
+.copy-btn span{background-size:100% 1.5px}
+.copy-btn:hover{text-decoration-color:transparent}
+.copy-btn:hover span{background-size:100% 3px}
+
+/* 章節與列表 */
+.content{min-width:0}
+.block{padding-bottom:22px}
+.block-head{padding-bottom:6px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px}
+.block-head-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+h2{font-size:20px;line-height:1.35}
+.note{font-size:13.5px;max-width:44em;opacity:.78}
+.list > *{border-top:1px solid var(--line)}
+.list > *:last-child{border-bottom:1px solid var(--line)}
+
+/* 條件 */
+.setting{display:grid;grid-template-columns:5.5em minmax(0,1fr);column-gap:14px;padding:5px 0;align-items:baseline}
+.setting h3{font-size:15px;line-height:1.5}
+.industry-note{margin-top:6px}
+
+/* 自填欄位 */
+.field-group{padding:8px 0 10px}
+.fields-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:16px;row-gap:8px;align-items:end}
+.field{display:flex;flex-direction:column;min-width:0}
+.field-wide{grid-column:span 2}
+.field label{font-size:13px;line-height:1.4;opacity:.74}
+.field input{width:100%;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0 3px;font-size:15px;line-height:1.5;color:var(--ink);transition:border-color .2s ease}
+.field input::placeholder{color:var(--ink);opacity:.34}
+.field input:hover,.field input:focus{border-bottom-color:var(--ink)}
+.fields-foot{font-size:13px;opacity:.78}
+.fields-foot:not(:empty){margin-top:4px}
+
+/* 範本 */
+#items{display:grid;grid-template-columns:minmax(0,1fr);column-gap:28px;border-bottom:1px solid var(--line)}
+#items > *,#items > *:last-child{border-top:1px solid var(--line);border-bottom:0}
+.item{display:flex;flex-direction:column;min-width:0;padding:10px 0 8px}
+.item-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.item h3{font-size:19px;line-height:1.35}
+.metric{font-size:13.5px;opacity:.68}
+.desc{font-size:13.5px;line-height:1.7;opacity:.78}
+.actions{justify-content:space-between;align-items:center;flex-wrap:nowrap}
+.actions [role="group"]{column-gap:14px}
+.tier-pick{column-gap:14px}
+.tier-label{font-size:13.5px;opacity:.68}
+.template{margin-top:4px;padding-left:12px;border-left:1px solid var(--line);max-width:46em;font-size:14.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.status{font-size:13px;opacity:.82}
+.status:not(:empty){margin-top:4px}
+
+/* 查核 */
+.check{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:8px 0;align-items:center}
+.check h3{font-size:16.5px;line-height:1.4}
+.check p{grid-column:1;font-size:14px}
+.check h3,.check p{transition:opacity .4s ease}
+.check h3 span{background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 96% / 0 1.5px;transition:background-size .6s cubic-bezier(.2,.7,.2,1)}
+.check .act{grid-column:2;grid-row:1/span 2}
+.check.is-checked h3,.check.is-checked p{opacity:.42}
+.check.is-checked h3 span{background-size:100% 1.5px}
+.check-count{margin-top:6px;font-size:13.5px}
+
+footer{border-top:1px solid var(--line);padding-top:10px;font-size:13px;opacity:.78}
+
+@media (min-width:1080px){
+  #items{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-*, *::before, *::after { box-sizing: border-box; border-radius: 0; }
-
-html {
-  scroll-behavior: smooth;
-  background: var(--paper);
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+@media (max-width:860px){
+  .site-name{display:none}
+  .tabs{width:100%;justify-content:space-between;gap:12px}
+  .hero{padding:6px 0 12px;grid-template-columns:minmax(0,1fr) auto;column-gap:14px}
+  .hero figure{display:none}
+  .lead{font-size:15px}
+  .hero h1{font-size:30px}
+  .body-grid{margin-top:12px;grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .block{padding-bottom:18px}
+  .fields-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+  .field-wide{grid-column:1/-1}
+  .field input{font-size:16px}
 }
 
-body {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.95;
-  -webkit-font-smoothing: antialiased;
-  line-break: strict;
-  overflow-wrap: break-word;
-}
-
-h1, h2, h3, p, figure, ul { margin: 0; padding: 0; font-weight: 400; }
-ul { list-style: none; }
-
-button, input {
-  -webkit-appearance: none;
-  appearance: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-[hidden] { display: none !important; }
-
-:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* Tabs */
-.site-nav {
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: var(--tab-h);
-  padding: 0 var(--page-margin);
-  background: var(--paper);
-  z-index: 20;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.nav-tabs { display: flex; gap: clamp(18px, 2.4vw, 34px); }
-
-.nav-tabs a {
-  display: block;
-  min-width: 44px;
-  padding: 19px 0;
-  text-align: center;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1;
-  color: var(--ink);
-  opacity: .66;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 7px;
-  text-decoration-color: transparent;
-  transition: opacity 250ms ease, text-decoration-color 250ms ease;
-}
-
-.nav-tabs a:hover { opacity: 1; }
-.nav-tabs a[aria-current="location"] { opacity: 1; text-decoration-color: var(--ink); }
-
-.page { max-width: 1560px; margin: 0 auto; padding: 0 var(--page-margin); }
-
-/* First screen */
-.hero {
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: 96px 0 56px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto;
-  column-gap: clamp(24px, 5vw, 88px);
-  scroll-margin-top: var(--tab-h);
-}
-
-.intro {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 48px;
-  min-width: 0;
-}
-
-.dateline { line-height: 1.75; }
-.dateline span { display: block; }
-
-.hero-copy { display: flex; flex-direction: column; gap: 24px; }
-.lead { font-size: clamp(18px, 1.45vw, 22px); line-height: 2; max-width: 19em; }
-.fact-sentence, .hero-hint { font-size: 15px; line-height: 1.8; max-width: 24em; }
-
-.hero figure {
-  align-self: end;
-  justify-self: center;
-  width: min(100%, 56vh);
-  min-width: 0;
-}
-
-.hero figure svg { display: block; width: 100%; height: auto; }
-
-/* The vertical title and its single hairline */
-.hero h1 {
-  align-self: stretch;
-  writing-mode: vertical-rl;
-  font-size: min(19.5vh, 15vw);
-  font-size: min(19.5svh, 15vw);
-  line-height: 1;
-  letter-spacing: .02em;
-  white-space: nowrap;
-  border-left: 1px solid var(--line);
-  padding-left: clamp(12px, 2vw, 32px);
-}
-
-/* The drawing is visible by default; the animation only replays its strokes */
-.draw-path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw-in 2600ms cubic-bezier(.4, 0, .2, 1) backwards; }
-@keyframes draw-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-
-/* Body */
-.editorial-body {
-  margin-top: clamp(64px, 12vh, 140px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
-  column-gap: clamp(32px, 8vw, 140px);
-  align-items: start;
-}
-
-.figure-rail {
-  position: sticky;
-  top: max(calc(var(--tab-h) + 16px), calc(50vh - 220px));
-  max-width: 300px;
-}
-
-.figure-stage { position: relative; aspect-ratio: 1 / 1; }
-.figure-plate { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms ease; }
-.figure-plate.is-active { opacity: 1; }
-.figure-plate svg { display: block; width: 100%; height: auto; }
-
-.figure-caption { margin-top: 16px; min-height: 3.9em; font-size: 14.5px; }
-.figure-views { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 8px; }
-
-.content-column { min-width: 0; }
-
-.section-block { margin-bottom: clamp(96px, 16vh, 168px); scroll-margin-top: calc(var(--tab-h) + 24px); }
-.section-block:last-child { margin-bottom: 0; }
-
-.section-intro { padding-bottom: clamp(28px, 4vh, 44px); }
-.section-title { font-size: clamp(29px, 3.3vw, 50px); line-height: 1.25; margin-bottom: 16px; }
-.section-desc { max-width: 28em; }
-
-.rows > li { border-top: 1px solid var(--line); }
-.rows > li:last-child { border-bottom: 1px solid var(--line); }
-
-/* Settings: label column, choices column */
-.setting {
-  display: grid;
-  grid-template-columns: 9em minmax(0, 1fr);
-  column-gap: 32px;
-  padding: 24px 0;
-}
-
-.setting-name { font-size: 20px; line-height: 1.6; padding: 6px 0; }
-.option-group { display: flex; flex-wrap: wrap; gap: 0 22px; }
-.option-note { font-size: 14.5px; max-width: 36em; margin-top: 6px; }
-
-.inline-field { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
-
-.inline-input {
-  width: min(100%, 18em);
-  min-height: 44px;
-  border-bottom: 1px solid var(--line);
-}
-
-.inline-input::placeholder { color: var(--ink); opacity: .55; }
-.inline-input:focus { border-bottom-color: var(--blue); }
-
-/* Text actions: no boxes, a pen line marks the chosen one */
-.action-btn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 8px 0;
-  font-size: 16px;
-  line-height: 1.7;
-  cursor: pointer;
-  text-align: left;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-  text-decoration-color: transparent;
-  background: linear-gradient(var(--blue), var(--blue)) no-repeat 0 calc(100% - 6px) / 0 1.5px;
-  transition: text-decoration-color 250ms ease, background-size 600ms cubic-bezier(.2, .7, .2, 1);
-}
-
-.action-btn:hover { text-decoration-color: currentColor; }
-.action-btn[aria-pressed="true"] { text-decoration-color: transparent; background-size: 100% 1.5px; }
-.action-btn.action-ink { color: var(--blue); }
-
-/* Message templates */
-.template { padding: clamp(36px, 5.4vh, 60px) 0; }
-
-.item-head { font-size: clamp(24px, 2.3vw, 34px); line-height: 1.35; min-width: 0; }
-
-.item-head span {
-  background: linear-gradient(var(--blue), var(--blue)) no-repeat 0 96% / 0 1.5px;
-  padding-bottom: 2px;
-  transition: background-size 600ms cubic-bezier(.2, .7, .2, 1);
-}
-
-.is-marked .item-head span { background-size: 100% 1.5px; }
-
-.item-desc { max-width: 30em; margin-top: 8px; }
-
-.template-text {
-  margin-top: 24px;
-  padding: 2px 0 2px 24px;
-  border-left: 1px solid var(--line);
-  font-size: 16px;
-  max-width: 36em;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.template-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0 36px;
-  max-width: 36em;
-  margin-top: 16px;
-}
-
-.copy-status { font-size: 14.5px; }
-.copy-status:not(:empty) { margin-top: 8px; }
-
-/* Checklist */
-.check {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 32px;
-  padding: 32px 0;
-}
-
-.check .item-desc { grid-column: 1 / -1; }
-
-.status-line { margin-top: 20px; font-size: 14.5px; max-width: 36em; min-height: 1.95em; }
-
-.site-footer {
-  margin-top: clamp(64px, 10vh, 120px);
-  padding: 36px 0 72px;
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
-  column-gap: clamp(32px, 8vw, 140px);
-}
-
-.footer-notes { grid-column: 2; font-size: 14.5px; max-width: 36em; }
-
-@media (max-width: 860px) {
-  body { font-size: 16px; }
-
-  .site-nav { justify-content: center; }
-  .nav-tabs { width: 100%; justify-content: space-between; gap: 12px; }
-
-  .hero {
-    min-height: 0;
-    padding: 84px 0 24px;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 20px;
-    row-gap: 44px;
-  }
-
-  .intro { grid-column: 1; grid-row: 1; gap: 32px; }
-  .dateline { font-size: 15px; }
-  .lead { font-size: 16px; line-height: 1.95; }
-
-  .hero h1 { grid-column: 2; grid-row: 1; font-size: min(21vw, 140px); padding-left: 12px; }
-
-  .hero figure { grid-column: 1 / -1; grid-row: 2; width: min(100%, 420px); }
-
-  .editorial-body { margin-top: 40px; grid-template-columns: minmax(0, 1fr); }
-
-  /* The first-screen drawing carries the illustration on small screens */
-  .figure-rail { display: none; }
-
-  .setting { grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
-  .setting-name { padding: 0 0 4px; }
-
-  .template { padding: 36px 0; }
-  .template-text { padding-left: 16px; font-size: 15.5px; }
-
-  .site-footer { grid-template-columns: minmax(0, 1fr); padding: 32px 0 56px; }
-  .footer-notes { grid-column: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .draw-path { animation: none; }
-  *, *::before, *::after { transition: none !important; }
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .drawing *{animation:none;stroke-dashoffset:0}
+  *{transition:none !important}
 }
 </style>
 </head>
 <body>
 
 <nav class="site-nav" aria-label="頁面段落">
-  <ul class="nav-tabs">
-    <li><a href="#hook" aria-current="location">事由</a></li>
-    <li><a href="#settings">條件</a></li>
-    <li><a href="#templates">範本</a></li>
-    <li><a href="#checklist">查核</a></li>
-  </ul>
+  <div class="site-nav-inner">
+    <span class="site-name">預約取消政策範本</span>
+    <div class="tabs">
+      <a href="#settings" aria-current="true">條件</a>
+      <a href="#fields">填入</a>
+      <a href="#templates">範本</a>
+      <a href="#checklist">查核</a>
+    </div>
+  </div>
 </nav>
 
 <div class="page">
-  <header class="hero" id="hook">
-    <div class="intro">
-      <p class="dateline"><span>2026 年</span><span>12 月 23 日</span></p>
-      <div class="hero-copy">
-        <p class="lead">京都百年懷石料理老店「濱登久」12 月 19 日中午有 6 位台灣客人的包廂預約，取消規定事先講明、客人也回覆同意，但店家出於信任沒收訂金；當天凌晨 3 時客人傳訊取消後失聯，店家損失約 17 萬日圓（約新台幣 3.5 萬元），自己吸收。</p>
-        <p class="fact-sentence">店裡事先寫明 5 天前免費、3 日前 50%、3 日內 100%，但沒有收訂金。女將表示不會公開客人個資。</p>
-        <p class="hero-hint">往下依自己店裡的作法挑選條件，就能複製四則預約訊息。</p>
-      </div>
+  <header class="hero">
+    <div>
+      <p class="lead">取消期限與訂金怎麼算，在預約成立時就寫明白。雙方照同一份文字辦理，臨時有事也好開口。</p>
+      <p class="summary" id="summary" aria-live="polite"></p>
     </div>
 
     <figure>
-      <svg viewBox="0 0 400 400" fill="none" stroke="#1E1C18" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="包廂裡的屏風、矮桌、六個空席位與預約牌線稿">
-        <path class="draw-path" pathLength="1" d="M 46 68 L 354 68 M 46 68 L 46 210 M 354 68 L 354 210"/>
-        <path class="draw-path" pathLength="1" d="M 108 68 L 108 118 M 170 68 L 170 122 M 232 68 L 232 122 M 294 68 L 294 118"/>
-        <path class="draw-path" pathLength="1" d="M 46 106 L 354 106"/>
-        <path class="draw-path" pathLength="1" fill="#F6F2E8" d="M 74 128 L 136 112 L 200 132 L 264 112 L 326 128 L 326 238 L 264 222 L 200 242 L 136 222 L 74 238 Z"/>
-        <path class="draw-path" pathLength="1" d="M 136 112 L 136 222 M 200 132 L 200 242 M 264 112 L 264 222"/>
-        <path class="draw-path" pathLength="1" d="M 146 121 L 146 218 M 156 124 L 156 221 M 166 127 L 166 224 M 176 130 L 176 227 M 186 133 L 186 230"/>
-        <path class="draw-path" pathLength="1" d="M 274 121 L 274 218 M 284 124 L 284 221 M 294 126 L 294 223 M 304 129 L 304 226 M 314 131 L 314 228"/>
-        <path class="draw-path" pathLength="1" d="M 28 242 L 74 242 M 326 242 L 372 242 M 24 338 L 376 338"/>
-        <path class="draw-path" pathLength="1" d="M 64 242 L 32 338 M 336 242 L 368 338"/>
-        <path class="draw-path" pathLength="1" fill="#F6F2E8" d="M 88 214 L 312 214 L 348 308 L 52 308 Z"/>
-        <path class="draw-path" pathLength="1" fill="#F6F2E8" d="M 52 308 L 348 308 L 348 318 L 52 318 Z"/>
-        <path class="draw-path" pathLength="1" d="M 74 318 L 74 348 M 82 318 L 82 344 M 326 318 L 326 348 M 318 318 L 318 344"/>
-        <path class="draw-path" pathLength="1" d="M 62 313 L 338 313"/>
-        <path class="draw-path" pathLength="1" d="M 102 224 L 154 224 L 150 250 L 96 250 Z M 116 234 A 8 5 0 1 0 132 234 A 8 5 0 1 0 116 234 M 104 245 L 144 245"/>
-        <path class="draw-path" pathLength="1" d="M 174 224 L 226 224 L 226 250 L 174 250 Z M 192 234 A 8 5 0 1 0 208 234 A 8 5 0 1 0 192 234 M 180 245 L 220 245"/>
-        <path class="draw-path" pathLength="1" d="M 246 224 L 298 224 L 304 250 L 250 250 Z M 266 234 A 8 5 0 1 0 282 234 A 8 5 0 1 0 266 234 M 256 245 L 296 245"/>
-        <path class="draw-path" pathLength="1" d="M 86 266 L 148 266 L 142 298 L 78 298 Z M 103 279 A 10 6 0 1 0 123 279 A 10 6 0 1 0 103 279 M 86 292 L 136 292"/>
-        <path class="draw-path" pathLength="1" d="M 169 266 L 231 266 L 231 298 L 169 298 Z M 190 279 A 10 6 0 1 0 210 279 A 10 6 0 1 0 190 279 M 176 292 L 224 292"/>
-        <path class="draw-path" pathLength="1" d="M 252 266 L 314 266 L 322 298 L 258 298 Z M 274 279 A 10 6 0 1 0 294 279 A 10 6 0 1 0 274 279 M 262 292 L 312 292"/>
-        <path class="draw-path" pathLength="1" fill="#F6F2E8" d="M 232 238 L 252 238 L 256 262 L 228 262 Z"/>
-        <path class="draw-path" pathLength="1" d="M 238 244 L 237 256 M 246 244 L 247 256"/>
+      <svg class="drawing" viewBox="16 92 368 266" role="img" aria-label="櫃檯上攤開的預約簿、桌曆與鋼筆">
+        <path pathLength="1" d="M22 312H378M36 324H148M212 324H362M68 336H316"/>
+        <path pathLength="1" class="solid" d="M234 114L344 102L354 220L242 232Z"/>
+        <path pathLength="1" d="M344 102L364 118L372 222L354 220"/>
+        <path pathLength="1" d="M348 114l16 14M349 128l16 14M350 142l16 14M351 156l16 14M353 170l16 14M354 184l16 14M355 198l16 14"/>
+        <path pathLength="1" d="M254 118C252 102 262 98 264 114M276 116C274 100 284 96 286 112M298 113C296 97 306 93 308 109M320 111C318 95 328 91 330 107"/>
+        <path pathLength="1" d="M244 138L338 128M246 158L340 148M248 178L342 168M250 198L344 188M268 136L274 216M292 133L298 213M316 131L322 211"/>
+        <path pathLength="1" d="M297 160C306 155 316 160 315 168C314 176 301 177 296 170C293 165 296 161 301 159"/>
+        <path pathLength="1" d="M48 306l10 6M62 306l10 6M76 306l10 6M90 306l10 6M104 306l10 6M118 306l10 6M132 306l10 6M146 306l10 6M230 306l10 6M244 306l10 6M258 306l10 6M272 306l10 6M286 306l10 6M300 306l10 6"/>
+        <path pathLength="1" class="solid" d="M44 294L72 174C118 164 166 170 194 186C224 170 272 164 316 174L334 294C284 282 232 288 194 304C156 288 100 282 44 294Z"/>
+        <path pathLength="1" d="M44 294L46 304C102 292 156 298 194 312C232 298 282 292 332 304L334 294M50 299C104 288 156 294 194 308C232 294 280 288 328 299M194 186V304"/>
+        <path pathLength="1" d="M98 184L80 276M78 192C118 184 156 188 184 198M74 208C114 200 154 204 184 214M70 224C110 216 152 220 184 230M66 240C106 232 150 236 184 246M62 256C102 248 148 252 184 262M58 272C98 264 146 268 184 278"/>
+        <path pathLength="1" d="M106 201L152 203M103 217L164 220M99 233L138 235M95 249L158 252"/>
+        <path pathLength="1" d="M226 188L234 278M204 198C236 188 274 184 308 192M204 214C236 204 276 200 312 208M204 230C236 220 278 216 316 224M204 246C236 236 280 232 320 240M204 262C236 252 282 248 324 256M204 278C236 268 284 264 328 272"/>
+        <path pathLength="1" d="M236 202L288 199M238 218L274 215M240 234L296 231"/>
+        <path pathLength="1" class="solid" d="M192 296C191 316 184 334 176 350L184 344L190 354C196 336 200 316 198 296Z"/>
+        <path pathLength="1" class="solid" d="M262 260L276 248L352 284L344 294L270 258Z"/>
+        <path pathLength="1" d="M262 260L248 250L270 258M248 250L262 255M286 253L279 263M336 277L330 287M312 262L346 278"/>
       </svg>
     </figure>
 
     <h1>預約守則</h1>
   </header>
 
-  <main class="editorial-body">
-    <aside class="figure-rail" aria-label="線稿">
-      <div class="figure-stage">
-        <div class="figure-plate is-active" data-plate="0">
-          <svg viewBox="0 0 400 400" fill="none" stroke="#1E1C18" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="預約簿與鋼筆線稿">
-            <path d="M 52 96 L 198 112 L 198 312 L 52 296 Z M 348 96 L 202 112 L 202 312 L 348 296 Z"/>
-            <path d="M 52 304 L 198 320 L 202 320 L 348 304 M 198 112 L 198 320 M 202 112 L 202 320"/>
-            <path d="M 188 115 L 188 308 M 193 114 L 193 310 M 207 114 L 207 310 M 212 115 L 212 308"/>
-            <path d="M 74 134 L 176 144 M 74 162 L 176 172 M 74 190 L 176 200 M 74 218 L 176 228 M 74 246 L 154 254"/>
-            <path d="M 224 144 L 324 134 M 224 172 L 324 162 M 224 200 L 324 190 M 224 228 L 324 218 M 224 256 L 304 248"/>
-            <path fill="#F6F2E8" d="M 244 266 L 336 174 L 348 186 L 256 278 L 236 286 Z"/>
-            <path d="M 244 266 L 256 278 M 236 286 L 249 273 M 310 200 L 322 212 M 316 194 L 328 206"/>
+  <main class="body-grid">
+    <aside class="side" aria-label="線稿視角">
+      <figure>
+        <div class="stage">
+          <svg class="is-active" data-view="book" viewBox="36 62 328 298" role="img" aria-label="攤開的預約簿">
+            <path d="M46 74H354V318H46ZM200 74V318M54 84H196V308H54ZM204 84H346V308H204ZM94 84V308M244 84V308"/>
+            <path d="M54 118H196M54 148H196M54 178H196M54 208H196M54 238H196M54 268H196M204 118H346M204 148H346M204 178H346M204 208H346M204 238H346M204 268H346"/>
+            <path d="M106 133H176M106 163H162M106 193H180M256 133H322M256 163H310"/>
+            <path d="M46 318l10 10M60 318l10 10M74 318l10 10M88 318l10 10M102 318l10 10M116 318l10 10M130 318l10 10M144 318l10 10M244 318l10 10M258 318l10 10M272 318l10 10M286 318l10 10M300 318l10 10M314 318l10 10M328 318l10 10"/>
+            <path class="solid" d="M196 308V352L202 344L208 352V308Z"/>
+          </svg>
+          <svg data-view="calendar" viewBox="36 62 328 298" role="img" aria-hidden="true" aria-label="案頭桌曆">
+            <path d="M44 322H356"/>
+            <path class="solid" d="M92 92H292L310 304H74Z"/>
+            <path d="M292 92L326 118L340 304H310"/>
+            <path d="M296 114l30 22M298 132l30 22M300 150l30 22M302 168l30 22M304 186l30 22M306 204l30 22M308 222l29 22M309 240l29 22M310 258l29 22M311 276l29 22"/>
+            <path d="M122 104C122 72 136 72 136 104M158 104C158 72 172 72 172 104M194 104C194 72 208 72 208 104M230 104C230 72 244 72 244 104M266 104C266 72 280 72 280 104"/>
+            <path d="M98 136H286M94 176H290M90 216H294M86 256H298M142 136L134 292M192 136V292M242 136L250 292"/>
+            <path d="M144 196C158 186 184 188 184 198C184 208 152 210 146 200M202 196H234M206 236H238"/>
+          </svg>
+          <svg data-view="phone" viewBox="30 96 340 250" role="img" aria-hidden="true" aria-label="櫃檯話機與便條">
+            <path d="M36 316H364"/>
+            <path class="solid" d="M74 282L94 188H236L256 282Z"/>
+            <path d="M74 282V298H256V282M114 188V166H132V188M198 188V166H216V188"/>
+            <path class="solid" d="M68 156C96 124 234 124 262 156L252 178C236 168 220 166 210 170L204 156C182 150 148 150 126 156L120 170C110 166 94 168 78 178Z"/>
+            <path d="M122 210H208V264H122ZM150 210V264M178 210V264M122 228H208M122 246H208"/>
+            <path d="M80 286l8 8M92 286l8 8M104 286l8 8M116 286l8 8M128 286l8 8"/>
+            <path d="M84 176C62 192 78 206 58 218C40 230 62 246 46 260C34 272 56 286 74 288"/>
+            <path class="solid" d="M274 234L348 224L358 300L284 310Z"/>
+            <path d="M286 250L338 243M289 266L341 259M292 282L334 276M295 296L328 292"/>
+          </svg>
+          <svg data-view="slip" viewBox="62 56 304 298" role="img" aria-hidden="true" aria-label="查核單與鋼筆">
+            <path d="M92 64H296V336H92ZM296 76H306V346H104V336"/>
+            <path d="M298 90h8M298 112h8M298 134h8M298 156h8M298 178h8M298 200h8M298 222h8M298 244h8M298 266h8M298 288h8M298 310h8"/>
+            <path d="M120 106H268M120 132h16v16h-16ZM120 182h16v16h-16ZM120 232h16v16h-16ZM120 282h16v16h-16ZM123 140l4 5l12-14M123 190l4 5l12-14"/>
+            <path d="M150 140H264M150 154H232M150 190H258M150 204H220M150 240H266M150 254H240M150 290H252M150 304H214"/>
+            <path class="solid" d="M332 104H344V276L338 304L332 276Z"/>
+            <path d="M338 276V304M332 142H344M348 114V164"/>
           </svg>
         </div>
-        <div class="figure-plate" data-plate="1" aria-hidden="true">
-          <svg viewBox="0 0 400 400" fill="none" stroke="#1E1C18" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="訂位確認信箋線稿">
-            <path fill="#F6F2E8" d="M 94 78 L 306 78 L 306 250 L 94 250 Z"/>
-            <path d="M 122 112 L 278 112 M 122 138 L 254 138 M 122 164 L 278 164 M 122 190 L 218 190"/>
-            <path fill="#F6F2E8" d="M 64 176 L 336 176 L 336 322 L 64 322 Z"/>
-            <path d="M 64 176 L 200 264 L 336 176 M 64 322 L 166 242 M 336 322 L 234 242"/>
-            <circle cx="200" cy="264" r="14" fill="#F6F2E8"/>
-            <circle cx="200" cy="264" r="8"/>
-            <path d="M 74 312 L 106 312 M 74 304 L 96 304 M 74 296 L 86 296"/>
-          </svg>
+        <figcaption id="caption" aria-live="polite">預約簿：先定下行業、免費取消天數與訂金，再填基本資料。</figcaption>
+        <div class="row" role="group" aria-label="切換線稿視角">
+          <button type="button" class="act" data-view-btn="book" aria-pressed="true"><span>預約簿</span></button>
+          <button type="button" class="act" data-view-btn="calendar" aria-pressed="false"><span>桌曆</span></button>
+          <button type="button" class="act" data-view-btn="phone" aria-pressed="false"><span>話機</span></button>
+          <button type="button" class="act" data-view-btn="slip" aria-pressed="false"><span>查核單</span></button>
         </div>
-        <div class="figure-plate" data-plate="2" aria-hidden="true">
-          <svg viewBox="0 0 400 400" fill="none" stroke="#1E1C18" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="沙漏與日曆線稿">
-            <path fill="#F6F2E8" d="M 192 96 L 336 96 L 336 286 L 192 286 Z"/>
-            <path d="M 192 132 L 336 132 M 224 84 L 224 108 M 304 84 L 304 108"/>
-            <path d="M 212 168 L 316 168 M 212 204 L 316 204 M 212 240 L 316 240 M 246 148 L 246 264 M 282 148 L 282 264"/>
-            <path fill="#F6F2E8" d="M 294 286 L 336 286 L 336 244 Z"/>
-            <path d="M 294 286 Q 306 258 336 244"/>
-            <path fill="#F6F2E8" d="M 66 132 L 166 132 L 166 144 L 66 144 Z M 66 292 L 166 292 L 166 304 L 66 304 Z"/>
-            <path d="M 78 144 L 78 292 M 154 144 L 154 292"/>
-            <path d="M 88 144 C 88 192, 114 208, 114 218 C 114 228, 88 244, 88 292 M 144 144 C 144 192, 118 208, 118 218 C 118 228, 144 244, 144 292"/>
-            <path d="M 96 174 L 136 174 M 102 182 L 130 182 M 108 190 L 124 190 M 116 218 L 116 266"/>
-            <path d="M 92 286 L 140 286 M 96 280 L 136 280 M 102 274 L 130 274 M 108 268 L 124 268"/>
-          </svg>
-        </div>
-        <div class="figure-plate" data-plate="3" aria-hidden="true">
-          <svg viewBox="0 0 400 400" fill="none" stroke="#1E1C18" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="查核卡與尺線稿">
-            <path fill="#F6F2E8" d="M 106 86 L 326 86 L 326 230 L 106 230 Z"/>
-            <path fill="#F6F2E8" d="M 90 112 L 310 112 L 310 256 L 90 256 Z"/>
-            <path fill="#F6F2E8" d="M 74 138 L 294 138 L 294 282 L 74 282 Z"/>
-            <path fill="#F6F2E8" d="M 58 164 L 278 164 L 278 308 L 58 308 Z"/>
-            <path d="M 84 202 L 250 202 M 84 230 L 250 230 M 84 258 L 250 258 M 84 284 L 214 284"/>
-            <path d="M 72 198 L 76 203 L 81 194 M 72 226 L 76 231 L 81 222 M 72 254 L 76 259 L 81 250"/>
-            <path fill="#F6F2E8" d="M 88 326 L 342 326 L 342 346 L 88 346 Z"/>
-            <path d="M 110 326 L 110 336 M 132 326 L 132 332 M 154 326 L 154 336 M 176 326 L 176 332 M 198 326 L 198 336 M 220 326 L 220 332 M 242 326 L 242 336 M 264 326 L 264 332 M 286 326 L 286 336 M 308 326 L 308 332"/>
-          </svg>
-        </div>
-      </div>
-
-      <p class="figure-caption" id="figure-caption">預約簿與鋼筆。條件先寫定，每一則訊息照著寫。</p>
-
-      <div class="figure-views" role="group" aria-label="切換線稿">
-        <button type="button" class="action-btn" data-view="0" aria-pressed="true">預約簿</button>
-        <button type="button" class="action-btn" data-view="1" aria-pressed="false">回執箋</button>
-        <button type="button" class="action-btn" data-view="2" aria-pressed="false">沙漏</button>
-        <button type="button" class="action-btn" data-view="3" aria-pressed="false">查核卡</button>
-      </div>
+      </figure>
     </aside>
 
-    <div class="content-column">
-      <section class="section-block" id="settings" data-plate-target="0">
-        <div class="section-intro">
-          <h2 class="section-title">設定條件</h2>
-          <p class="section-desc">照店裡實際的作法點選，下面四則訊息會跟著改寫。</p>
-        </div>
-
-        <ul class="rows">
-          <li class="setting">
-            <h3 class="setting-name">行業別</h3>
-            <div>
-              <div class="option-group" role="group" aria-label="行業別">
-                <button type="button" class="action-btn" data-group="industry" data-value="餐飲" aria-pressed="true">餐飲</button>
-                <button type="button" class="action-btn" data-group="industry" data-value="美業" aria-pressed="false">美業</button>
-                <button type="button" class="action-btn" data-group="industry" data-value="診所" aria-pressed="false">診所</button>
-                <button type="button" class="action-btn" data-group="industry" data-value="服務業" aria-pressed="false">服務業</button>
-              </div>
-              <p class="option-note" id="note-industry"></p>
-            </div>
-          </li>
-
-          <li class="setting">
-            <h3 class="setting-name">免費取消期限</h3>
-            <div>
-              <div class="option-group" role="group" aria-label="免費取消期限">
-                <button type="button" class="action-btn" data-group="freeDays" data-value="2" aria-pressed="false">2 天前</button>
-                <button type="button" class="action-btn" data-group="freeDays" data-value="3" aria-pressed="true">3 天前</button>
-                <button type="button" class="action-btn" data-group="freeDays" data-value="5" aria-pressed="false">5 天前</button>
-                <button type="button" class="action-btn" data-group="freeDays" data-value="7" aria-pressed="false">7 天前</button>
-              </div>
-              <p class="option-note" id="note-freeDays"></p>
-            </div>
-          </li>
-
-          <li class="setting">
-            <h3 class="setting-name">訂金方式</h3>
-            <div>
-              <div class="option-group" role="group" aria-label="訂金方式">
-                <button type="button" class="action-btn" data-group="deposit" data-value="30" aria-pressed="true">30% 訂金</button>
-                <button type="button" class="action-btn" data-group="deposit" data-value="50" aria-pressed="false">50% 訂金</button>
-                <button type="button" class="action-btn" data-group="deposit" data-value="100" aria-pressed="false">全額預付或綁卡</button>
-                <button type="button" class="action-btn" data-group="deposit" data-value="0" aria-pressed="false">不收訂金</button>
-              </div>
-              <p class="option-note" id="note-deposit"></p>
-            </div>
-          </li>
-
-          <li class="setting">
-            <h3 class="setting-name">提醒時機</h3>
-            <div>
-              <div class="option-group" role="group" aria-label="提醒時機">
-                <button type="button" class="action-btn" data-group="remindDays" data-value="1" aria-pressed="true">前 1 天</button>
-                <button type="button" class="action-btn" data-group="remindDays" data-value="2" aria-pressed="false">前 2 天</button>
-                <button type="button" class="action-btn" data-group="remindDays" data-value="3" aria-pressed="false">前 3 天</button>
-              </div>
-              <p class="option-note" id="note-remindDays"></p>
-            </div>
-          </li>
-
-          <li class="setting">
-            <h3 class="setting-name"><label for="shop-name">店名（選填）</label></h3>
-            <div class="inline-field">
-              <input id="shop-name" class="inline-input" type="text" maxlength="24" placeholder="留空就寫「本店」" autocomplete="off">
-              <button type="button" class="action-btn" id="clear-shop" hidden>清除店名</button>
-            </div>
-          </li>
-        </ul>
-
-        <p class="status-line" id="settings-status" aria-live="polite"></p>
-      </section>
-
-      <section class="section-block" id="templates">
-        <div class="section-intro">
-          <h2 class="section-title">四則訊息</h2>
-          <p class="section-desc">【】裡的日期、金額與帳號，貼上後換成實際內容再送出。</p>
-          <div class="template-actions">
-            <button type="button" class="action-btn action-ink" id="copy-all">一鍵複製全部四則</button>
+    <div class="content">
+      <section class="block" id="settings" data-view-on="book" aria-labelledby="h-settings">
+        <div class="block-head">
+          <div class="block-head-main">
+            <h2 id="h-settings">條件</h2>
+            <p class="note">改任一項，底下四則文字同步改寫。</p>
           </div>
-          <p class="copy-status" id="status-all" aria-live="polite"></p>
         </div>
-
-        <ul class="rows">
-          <li class="template" id="tpl-policy" data-plate-target="0">
-            <h3 class="item-head"><span>取消政策條款</span></h3>
-            <p class="item-desc">放在訂位頁、IG 簡介或 LINE 選單，讓客人預約前就看得到。</p>
-            <div class="template-text" id="output-policy"></div>
-            <div class="template-actions">
-              <button type="button" class="action-btn action-ink" data-copy="policy">複製條款</button>
-              <div class="option-group" role="group" aria-label="取消政策條款的長度">
-                <button type="button" class="action-btn" data-length="policy" data-value="full" aria-pressed="true">完整版</button>
-                <button type="button" class="action-btn" data-length="policy" data-value="short" aria-pressed="false">精簡版</button>
-              </div>
+        <div class="list">
+          <div class="setting">
+            <h3>行業</h3>
+            <div class="row" role="group" aria-label="行業" data-setting="industry">
+              <button type="button" class="act" data-value="restaurant" aria-pressed="true"><span>餐廳</span></button>
+              <button type="button" class="act" data-value="beauty" aria-pressed="false"><span>美業（美容美髮）</span></button>
+              <button type="button" class="act" data-value="clinic" aria-pressed="false"><span>診所／治療所</span></button>
+              <button type="button" class="act" data-value="lodging" aria-pressed="false"><span>民宿／旅宿</span></button>
+              <button type="button" class="act" data-value="class" aria-pressed="false"><span>課程／教室</span></button>
+              <button type="button" class="act" data-value="other" aria-pressed="false"><span>其他服務業</span></button>
             </div>
-            <p class="copy-status" id="status-policy" aria-live="polite"></p>
-          </li>
-
-          <li class="template" id="tpl-confirm" data-plate-target="1">
-            <h3 class="item-head"><span>訂位確認</span></h3>
-            <p class="item-desc">收到預約就回傳，請客人回覆「同意」，留下紀錄。</p>
-            <div class="template-text" id="output-confirm"></div>
-            <div class="template-actions">
-              <button type="button" class="action-btn action-ink" data-copy="confirm">複製確認訊息</button>
-              <div class="option-group" role="group" aria-label="訂位確認的長度">
-                <button type="button" class="action-btn" data-length="confirm" data-value="full" aria-pressed="true">完整版</button>
-                <button type="button" class="action-btn" data-length="confirm" data-value="short" aria-pressed="false">精簡版</button>
-              </div>
+          </div>
+          <div class="setting">
+            <h3>免費取消</h3>
+            <div class="row" role="group" aria-label="免費取消天數" data-setting="days">
+              <button type="button" class="act" data-value="1" aria-pressed="false"><span>1 天前</span></button>
+              <button type="button" class="act" data-value="3" aria-pressed="true"><span>3 天前</span></button>
+              <button type="button" class="act" data-value="5" aria-pressed="false"><span>5 天前</span></button>
+              <button type="button" class="act" data-value="7" aria-pressed="false"><span>7 天前</span></button>
             </div>
-            <p class="copy-status" id="status-confirm" aria-live="polite"></p>
-          </li>
-
-          <li class="template" id="tpl-remind" data-plate-target="2">
-            <h3 class="item-head"><span id="heading-remind">前一天提醒</span></h3>
-            <p class="item-desc">確認客人會不會到、人數有沒有變。</p>
-            <div class="template-text" id="output-remind"></div>
-            <div class="template-actions">
-              <button type="button" class="action-btn action-ink" data-copy="remind">複製提醒訊息</button>
-              <div class="option-group" role="group" aria-label="提醒訊息的長度">
-                <button type="button" class="action-btn" data-length="remind" data-value="full" aria-pressed="true">完整版</button>
-                <button type="button" class="action-btn" data-length="remind" data-value="short" aria-pressed="false">精簡版</button>
-              </div>
+          </div>
+          <div class="setting">
+            <h3>訂金</h3>
+            <div class="row" role="group" aria-label="訂金比例" data-setting="deposit">
+              <button type="button" class="act" data-value="0" aria-pressed="false"><span>不收訂金</span></button>
+              <button type="button" class="act" data-value="20" aria-pressed="false"><span>20%</span></button>
+              <button type="button" class="act" data-value="30" aria-pressed="true"><span>30%</span></button>
+              <button type="button" class="act" data-value="50" aria-pressed="false"><span>50%</span></button>
+              <button type="button" class="act" data-value="100" aria-pressed="false"><span>全額</span></button>
             </div>
-            <p class="copy-status" id="status-remind" aria-live="polite"></p>
-          </li>
-
-          <li class="template" id="tpl-cancel" data-plate-target="3">
-            <h3 class="item-head"><span>臨時取消回覆</span></h3>
-            <p class="item-desc">客人超過免費取消期限才通知時使用。語氣客氣，照約定辦。</p>
-            <div class="template-text" id="output-cancel"></div>
-            <div class="template-actions">
-              <button type="button" class="action-btn action-ink" data-copy="cancel">複製回覆</button>
-              <div class="option-group" role="group" aria-label="臨時取消回覆的長度">
-                <button type="button" class="action-btn" data-length="cancel" data-value="full" aria-pressed="true">完整版</button>
-                <button type="button" class="action-btn" data-length="cancel" data-value="short" aria-pressed="false">精簡版</button>
-              </div>
-            </div>
-            <p class="copy-status" id="status-cancel" aria-live="polite"></p>
-          </li>
-        </ul>
+          </div>
+        </div>
+        <p class="note industry-note" id="industry-note" aria-live="polite" hidden></p>
       </section>
 
-      <section class="section-block" id="checklist" data-plate-target="3">
-        <div class="section-intro">
-          <h2 class="section-title">上線前查核</h2>
-          <p class="section-desc">濱登久有寫明規定，但沒有收訂金。條款之外，這四件事做到了沒有，逐項劃記。</p>
+      <section class="block" id="fields" data-view-on="book" aria-labelledby="h-fields">
+        <div class="block-head">
+          <div class="block-head-main">
+            <h2 id="h-fields">填入欄位</h2>
+            <p class="note">填一次，四則即時帶入；留空的維持【】。</p>
+          </div>
+          <button type="button" class="act" id="clear-fields"><span>清空欄位</span></button>
         </div>
+        <div class="list">
+          <div class="field-group" role="group" aria-label="店家資料">
+            <div class="fields-grid">
+              <div class="field"><label for="f-shop">店名</label><input id="f-shop" type="text" autocomplete="off" data-field="shop" placeholder="例：小滿餐桌"></div>
+              <div class="field"><label for="f-phone">聯絡電話</label><input id="f-phone" type="tel" autocomplete="off" data-field="phone" placeholder="例：02-2345-6789"></div>
+              <div class="field"><label for="f-contact">聯絡方式</label><input id="f-contact" type="text" autocomplete="off" data-field="contact" placeholder="例：官方 LINE 或來電"></div>
+              <div class="field"><label for="f-account">匯款帳號</label><input id="f-account" type="text" autocomplete="off" data-field="account" placeholder="例：004-12345678"></div>
+              <div class="field field-wide"><label for="f-address">地址／地點</label><input id="f-address" type="text" autocomplete="off" data-field="address" placeholder="例：台北市大安區仁愛路四段 100 號"></div>
+            </div>
+          </div>
 
-        <ul class="rows">
-          <li class="check">
-            <h3 class="item-head"><span>預收訂金</span></h3>
-            <button type="button" class="action-btn" data-check aria-pressed="false">劃記</button>
-            <p class="item-desc">付款完成才算保留，取消時有款項可以依約處理。</p>
-          </li>
-          <li class="check">
-            <h3 class="item-head"><span>綁定信用卡</span></h3>
-            <button type="button" class="action-btn" data-check aria-pressed="false">劃記</button>
-            <p class="item-desc">包廂、高單價、需外聘人員，或客人不方便轉帳的預約，改用信用卡授權。</p>
-          </li>
-          <li class="check">
-            <h3 class="item-head"><span>事前確認</span></h3>
-            <button type="button" class="action-btn" data-check aria-pressed="false">劃記</button>
-            <p class="item-desc">到店前主動傳訊息，沒回覆的再打一通電話。</p>
-          </li>
-          <li class="check">
-            <h3 class="item-head"><span>候補名單</span></h3>
-            <button type="button" class="action-btn" data-check aria-pressed="false">劃記</button>
-            <p class="item-desc">熱門時段記下願意候補的客人，有人取消就通知遞補。</p>
-          </li>
-        </ul>
+          <div class="field-group" role="group" aria-label="本次預約">
+            <div class="fields-grid">
+              <div class="field"><label for="f-guest">客人姓名</label><input id="f-guest" type="text" autocomplete="off" data-field="guest" placeholder="例：王小明"></div>
+              <div class="field"><label for="f-date" id="lbl-date">日期</label><input id="f-date" type="text" autocomplete="off" data-field="date" placeholder="例：12/28（一）"></div>
+              <div class="field"><label for="f-time" id="lbl-time">時間</label><input id="f-time" type="text" autocomplete="off" data-field="time" placeholder="例：19:00"></div>
+              <div class="field" data-industries="restaurant"><label for="f-guests">人數</label><input id="f-guests" type="text" inputmode="numeric" autocomplete="off" data-field="guests" placeholder="例：4"></div>
+              <div class="field" data-industries="beauty"><label for="f-serviceItem">服務項目</label><input id="f-serviceItem" type="text" autocomplete="off" data-field="serviceItem" placeholder="例：剪髮＋護髮"></div>
+              <div class="field" data-industries="clinic"><label for="f-clinicItem">看診或治療項目</label><input id="f-clinicItem" type="text" autocomplete="off" data-field="clinicItem" placeholder="例：初診評估"></div>
+              <div class="field" data-industries="lodging"><label for="f-roomType">房型與間數</label><input id="f-roomType" type="text" autocomplete="off" data-field="roomType" placeholder="例：雙人房 1 間"></div>
+              <div class="field" data-industries="lodging"><label for="f-nights">入住晚數</label><input id="f-nights" type="text" inputmode="numeric" autocomplete="off" data-field="nights" placeholder="例：2"></div>
+              <div class="field" data-industries="lodging"><label for="f-checkIn">開放入住時間</label><input id="f-checkIn" type="text" autocomplete="off" data-field="checkIn" placeholder="例：15:00"></div>
+              <div class="field" data-industries="lodging"><label for="f-latestArrival">最晚抵達時間</label><input id="f-latestArrival" type="text" autocomplete="off" data-field="latestArrival" placeholder="例：20:00"></div>
+              <div class="field" data-industries="class"><label for="f-courseName">課程名稱</label><input id="f-courseName" type="text" autocomplete="off" data-field="courseName" placeholder="例：手沖咖啡基礎課"></div>
+              <div class="field" data-industries="other"><label for="f-otherService">服務內容</label><input id="f-otherService" type="text" autocomplete="off" data-field="otherService" placeholder="例：一對一諮詢"></div>
+              <div class="field" data-industries="restaurant,beauty,other"><label for="f-holdMins">保留分鐘數</label><input id="f-holdMins" type="text" inputmode="numeric" autocomplete="off" data-field="holdMins" placeholder="例：10"></div>
+              <div class="field" data-industries="clinic,class"><label for="f-earlyMins">提前分鐘數</label><input id="f-earlyMins" type="text" inputmode="numeric" autocomplete="off" data-field="earlyMins" placeholder="例：10"></div>
+              <div class="field" data-industries="class"><label for="f-bringItems">自備物品</label><input id="f-bringItems" type="text" autocomplete="off" data-field="bringItems" placeholder="例：水壺、筆記本"></div>
+            </div>
+          </div>
 
-        <p class="status-line" id="checklist-status" aria-live="polite">四項中已劃記 0 項。</p>
+          <div class="field-group" role="group" aria-label="金額與期限">
+            <div class="fields-grid">
+              <div class="field" data-deposit="paid"><label for="f-depositAmount" id="lbl-depositAmount">訂金金額（元）</label><input id="f-depositAmount" type="text" autocomplete="off" data-field="depositAmount" placeholder="例：1,200"></div>
+              <div class="field" data-deposit="paid"><label for="f-remitDeadline">匯款期限</label><input id="f-remitDeadline" type="text" autocomplete="off" data-field="remitDeadline" placeholder="例：12/25 18:00"></div>
+              <div class="field" data-deposit="paid"><label for="f-paidAmount">已付金額（元）</label><input id="f-paidAmount" type="text" autocomplete="off" data-field="paidAmount" placeholder="例：1,200"></div>
+              <div class="field" data-deposit="paid"><label for="f-refundAmount">退款金額（元）</label><input id="f-refundAmount" type="text" autocomplete="off" data-field="refundAmount" placeholder="例：600"></div>
+              <div class="field" data-deposit="paid"><label for="f-workDays">退款工作日數</label><input id="f-workDays" type="text" inputmode="numeric" autocomplete="off" data-field="workDays" placeholder="例：5"></div>
+              <div class="field" data-deposit="none"><label for="f-cancelFee">取消費金額（元，依所選區間）</label><input id="f-cancelFee" type="text" autocomplete="off" data-field="cancelFee" placeholder="例：1,000"></div>
+              <div class="field" data-deposit="none"><label for="f-rescheduleDeadline">改期期限</label><input id="f-rescheduleDeadline" type="text" autocomplete="off" data-field="rescheduleDeadline" placeholder="例：30 天"></div>
+              <div class="field" data-deposit="none"><label for="f-payDeadline">付款期限</label><input id="f-payDeadline" type="text" autocomplete="off" data-field="payDeadline" placeholder="例：12/31"></div>
+            </div>
+          </div>
+        </div>
+        <p class="fields-foot" id="fields-status" aria-live="polite"></p>
       </section>
+
+      <section class="block" id="templates" aria-labelledby="h-templates">
+        <div class="block-head">
+          <div class="block-head-main">
+            <h2 id="h-templates">範本</h2>
+            <p class="note">複製的是畫面上顯示的版本與已填內容。</p>
+          </div>
+        </div>
+        <div id="items"></div>
+      </section>
+
+      <section class="block" id="checklist" data-view-on="slip" aria-labelledby="h-checklist">
+        <div class="block-head">
+          <div class="block-head-main">
+            <h2 id="h-checklist">上線前查核</h2>
+            <p class="note">對外使用之前，確認這四件事。</p>
+          </div>
+        </div>
+        <div class="list">
+          <div class="check">
+            <h3 id="c1"><span>收款方式可用</span></h3>
+            <p id="c1-text"></p>
+            <button type="button" class="act" aria-pressed="false" aria-describedby="c1"><span>劃記</span></button>
+          </div>
+          <div class="check">
+            <h3 id="c2"><span>確認訊息有寄出</span></h3>
+            <p>每筆預約成立後都發出確認訊息，並留下對方回覆「同意」的紀錄。</p>
+            <button type="button" class="act" aria-pressed="false" aria-describedby="c2"><span>劃記</span></button>
+          </div>
+          <div class="check">
+            <h3 id="c3"><span>前一天提醒已排定</span></h3>
+            <p>訂好每天固定的時間，查看隔天的預約並發出提醒。</p>
+            <button type="button" class="act" aria-pressed="false" aria-describedby="c3"><span>劃記</span></button>
+          </div>
+          <div class="check">
+            <h3 id="c4"><span>政策放在預約前看得到的地方</span></h3>
+            <p>表單頂端、預約頁面或官方帳號選單，讓對方送出前就能讀完。</p>
+            <button type="button" class="act" aria-pressed="false" aria-describedby="c4"><span>劃記</span></button>
+          </div>
+        </div>
+        <p class="check-count" id="check-count" aria-live="polite"></p>
+      </section>
+
+      <footer>
+        <p>範本在你的瀏覽器裡組成，本頁不送出也不儲存資料。使用前請對照所屬行業的現行法規與實際營運方式調整。</p>
+      </footer>
     </div>
   </main>
-
-  <footer class="site-footer">
-    <p class="footer-notes">範本是一般寫法。訂金比例、取消費與退費方式，請先對照你所屬行業的現行規定再使用。</p>
-  </footer>
 </div>
 
 <script>
-(function () {
+(function(){
   "use strict";
 
-  var state = {
-    industry: "餐飲",
-    freeDays: "3",
-    deposit: "30",
-    remindDays: "1",
-    shopName: "",
-    short: { policy: false, confirm: false, remind: false, cancel: false }
+  var fields = {};
+  var state = {industry:"restaurant", days:3, deposit:30, tier:1, modes:{policy:"full", confirm:"full", reminder:"full", cancel:"full"}};
+  var data = [];
+  var $ = function(id){return document.getElementById(id);};
+  var all = function(sel, root){return Array.prototype.slice.call((root || document).querySelectorAll(sel));};
+  var modeName = function(key){return state.modes[key] === "full" ? "完整版" : "精簡版";};
+  var textOf = function(item){return item[state.modes[item.key]];};
+
+  /* 空欄保留【】；mid、lead 在填入值旁補半形空格 */
+  function val(key){return (fields[key] || "").trim();}
+  function ph(key, fallback){return val(key) || "【" + fallback + "】";}
+  function mid(key, fallback){var v = val(key); return v ? " " + v + " " : "【" + fallback + "】";}
+  function lead(key, fallback){var v = val(key); return v ? " " + v : "【" + fallback + "】";}
+
+  /* transfer：取消方能否改由他人使用原時段 */
+  var INDUSTRIES = {
+    restaurant:{label:"餐廳", booking:"訂位", fee:"預估餐費", prep:"備料與座位", visit:"用餐", transfer:true, note:"",
+      detail:function(){return ph("guests", "人數") + (val("guests") ? " " : "") + "位";},
+      extra:function(){return "座位保留" + mid("holdMins", "保留分鐘數") + "分鐘，會晚到請先來電。";}},
+    beauty:{label:"美業", booking:"預約", fee:"預約項目費用", prep:"人員排班與時段", visit:"服務", transfer:true, note:"",
+      detail:function(){return ph("serviceItem", "服務項目");},
+      extra:function(){return "時段保留" + mid("holdMins", "保留分鐘數") + "分鐘，遲到較久時，施作內容可能需要調整。";}},
+    clinic:{label:"診所／治療所", booking:"掛號預約", fee:"自費療程費用", prep:"診次與診間", visit:"看診", transfer:false,
+      note:"醫療費用與掛號的收取另有主管機關規定，套用訂金或取消費前請先向所在地衛生局確認。",
+      detail:function(){return ph("clinicItem", "看診或治療項目");},
+      extra:function(){return "請攜帶證件，提前" + mid("earlyMins", "提前分鐘數") + "分鐘報到。身體狀況有變化請先聯繫。";}},
+    lodging:{label:"民宿／旅宿", booking:"訂房", fee:"房費總額", prep:"客房與房務", visit:"入住", transfer:true,
+      note:"旅宿訂房另有主管機關公告的定型化契約規定，訂金上限與退費比例可能與本頁選項不同，使用前請先對照。",
+      detail:function(){return ph("roomType", "房型與間數") + "，共" + mid("nights", "入住晚數") + "晚";},
+      extra:function(){return "入住時間為" + mid("checkIn", "入住時間") + "起，若晚於" + mid("latestArrival", "最晚抵達時間") + "抵達請先通知。";}},
+    "class":{label:"課程／教室", booking:"上課預約", fee:"課程費用", prep:"名額、師資與教材", visit:"上課", transfer:true, note:"",
+      detail:function(){return ph("courseName", "課程名稱");},
+      extra:function(){return "請提前" + mid("earlyMins", "提前分鐘數") + "分鐘到場，需自備物品：" + ph("bringItems", "自備物品") + "。";}},
+    other:{label:"其他服務業", booking:"預約", fee:"服務費用", prep:"人員與時段", visit:"服務", transfer:true, note:"",
+      detail:function(){return ph("otherService", "服務內容");},
+      extra:function(){return "時段保留" + mid("holdMins", "保留分鐘數") + "分鐘，行程有變請先聯繫。";}}
   };
 
-  var industries = {
-    "餐飲": {
-      booking: "訂位", slot: "用餐時段", resource: "座位與備料", hold: "10 分鐘",
-      detail: "用餐人數：【人數】位",
-      extra: "包廂、多人聚餐或需預訂的食材，另依當次約定。",
-      note: "用語：訂位、座位與備料，遲到保留 10 分鐘。"
-    },
-    "美業": {
-      booking: "預約", slot: "施作時段", resource: "設計師與時段", hold: "10 分鐘",
-      detail: "預約項目：【項目名稱】",
-      extra: "一對一預約，遲到可能需要縮減項目或改期。",
-      note: "用語：預約、施作時段，遲到保留 10 分鐘。"
-    },
-    "診所": {
-      booking: "預約", slot: "看診時段", resource: "看診時段", hold: "15 分鐘",
-      detail: "預約項目：【看診／療程項目】",
-      extra: "需事前準備的檢查或療程，改期請提早通知櫃台。",
-      note: "用語：預約、看診時段，報到保留 15 分鐘。醫療院所能否預收款項或收取消費，請先向所在地衛生局確認。"
-    },
-    "服務業": {
-      booking: "預約", slot: "服務時段", resource: "人力與場地", hold: "10 分鐘",
-      detail: "服務內容：【服務項目／人數】",
-      extra: "需事前安排外部人員或場地的案件，另依報價單約定。",
-      note: "用語：預約、人力與場地，遲到保留 10 分鐘。"
-    }
-  };
+  /* 三段互不重疊：免費（n 天前含以上）、中段、末段。天數以日曆日計，當日為 0 天前。 */
+  function tiers(n){
+    var free = {when:n + " 天前（含）以上"};
+    if (n === 1) return [free,
+      {when:"當日、預約時間之前"},
+      {when:"預約時間已過仍未通知或未到場"}];
+    if (n === 3) return [free, {when:"1 至 2 天前"}, {when:"當日取消或未到場"}];
+    if (n === 5) return [free, {when:"2 至 4 天前"}, {when:"1 天前、當日取消或未到場"}];
+    return [free, {when:"3 至 6 天前"}, {when:"2 天前以內、當日取消或未到場"}];
+  }
 
-  var depositNotes = {
-    "30": "付款完成才算保留；取消費先從訂金扣，多退少補。",
-    "50": "備料成本高、客單價高或多人預約時可考慮。",
-    "100": "適合高單價、需外聘人員，或客人不方便匯款的預約。",
-    "0": "沒收訂金，臨時取消時很難追回損失。範本改為：本次不收費，下次預約須先付訂金。"
-  };
-
-  var captions = [
-    "預約簿與鋼筆。條件先寫定，每一則訊息照著寫。",
-    "回執信箋。日期、訂金、取消規定寫在同一則。",
-    "沙漏與日曆。到店前再問一次。",
-    "查核卡。寫明規定，也要收得到、找得到人。"
-  ];
-
-  function $(id) { return document.getElementById(id); }
-  function all(selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); }
-
-  /* Cancellation tiers. Day ranges never overlap. */
-  function tiers() {
-    var free = Number(state.freeDays);
-    var fullFrom = free >= 5 ? 3 : 1;          /* fewer days than this: 100% */
-    var halfRange = free === 2 ? "1 天" : fullFrom + " 至 " + (free - 1) + " 天";
-    var lateRange = fullFrom === 1 ? "當天取消或未到" : "不到 " + fullFrom + " 天（含當天）取消或未到";
-
-    if (state.deposit === "0") {
-      return {
-        full: [
-          "・預約日 " + free + " 天前（含）取消或改期：免費。",
-          "・不到 " + free + " 天才取消，或未到：本次不收費，之後預約須先付訂金。"
-        ],
-        short: free + " 天前可免費取消；較晚取消或未到，之後預約須先付訂金。"
-      };
-    }
-
-    var refund = state.deposit === "100" ? "已預付款項全額退還，綁卡者不扣款" : "訂金全額退還";
-    var source = state.deposit === "100" ? "自預付款或綁定信用卡扣收" : "先由訂金折抵，多退少補";
-    return {
-      full: [
-        "・預約日 " + free + " 天前（含）取消或改期：免費，" + refund + "。",
-        "・預約日前 " + halfRange + "取消：收取預估費用 50% 的取消費。",
-        "・" + (fullFrom === 1 ? "" : "預約日前") + lateRange + "：收取預估費用 100% 的取消費。",
-        "・取消費" + source + "。"
+  /* 各段的費用處理 */
+  function money(d, ind){
+    var hand = ind.transfer ? "；若事先改由親友於原時段" + ind.visit + "，則" : "";
+    if (d === 0) return {
+      upfront:ind.booking + "時不收訂金，回覆確認後即保留時段。",
+      full:[
+        "不收費用，可取消或改期。",
+        "收取" + ind.fee + " 50% 作為取消費；若在" + mid("rescheduleDeadline", "改期期限") + "內改期一次，免收。",
+        "收取" + ind.fee + " 100% 作為取消費" + (hand ? hand + "不收取消費" : "") + "。"
       ],
-      short: free + " 天前免費；前 " + halfRange + "收 50%；" + lateRange + "收 100%。"
+      short:["不收費", "取消費 50%，限期內改期一次免收", "取消費 100%" + (ind.transfer ? "，事先轉讓免收" : "")],
+      mid:"本次取消費為" + ind.fee + "的 50%，計新台幣" + mid("cancelFee", "取消費金額") + "元。若在" + mid("rescheduleDeadline", "改期期限") + "內改期一次，這筆費用免收；不改期的話，請於" + mid("payDeadline", "付款期限") + "前匯至" + lead("account", "匯款帳號") + "。",
+      final:"本次取消費為" + ind.fee + "的 100%，計新台幣" + mid("cancelFee", "取消費金額") + "元" + (hand ? hand + "不收取消費。否則" : "。") + "請於" + mid("payDeadline", "付款期限") + "前匯至" + lead("account", "匯款帳號") + "。",
+      midShort:"取消費" + mid("cancelFee", "取消費金額") + "元，限" + mid("rescheduleDeadline", "改期期限") + "內改期一次可免收；不改期請於" + mid("payDeadline", "付款期限") + "前匯至" + lead("account", "匯款帳號") + "。",
+      finalShort:"取消費" + mid("cancelFee", "取消費金額") + "元，請於" + mid("payDeadline", "付款期限") + "前匯至" + lead("account", "匯款帳號") + (ind.transfer ? "；事先轉讓親友可免收" : "") + "。"
+    };
+    var whole = d === 100;
+    var paid = whole ? "預付款" : "訂金";
+    var half = whole ? "退還已付款項的 50%" : "退還訂金的 50%（即" + ind.fee + "的 " + d / 2 + "%）";
+    return {
+      upfront:(whole ? "請先付清" + ind.fee : "請預付" + ind.fee + " " + d + "% 作為訂金") + "，計新台幣" + mid("depositAmount", "金額") + "元，於" + mid("remitDeadline", "匯款期限") + "前匯至" + lead("account", "匯款帳號") + "，入帳後保留時段。",
+      full:[
+        paid + "全額退還（轉帳手續費依實扣除），或全額保留改期一次。",
+        half + "，其餘作為" + ind.prep + "的費用；或經雙方同意，全額保留改期一次。",
+        paid + "不退還" + (hand ? hand + "不扣款" : "") + "。"
+      ],
+      short:[paid + "全退或改期一次", paid + "退 50%", paid + "不退" + (ind.transfer ? "，事先轉讓除外" : "")],
+      mid:"依約退還已付" + paid + "的 50%，計新台幣" + mid("refundAmount", "退款金額") + "元。請回覆您的退款帳號，我們於" + mid("workDays", "工作日數") + "個工作天內匯出；雙方同意的話，也可以全額保留改期一次。",
+      final:"因" + ind.prep + "已經安排，已付的" + paid + mid("paidAmount", "已付金額") + "元不退還" + (hand ? hand + "不扣款" : "") + "。",
+      midShort:paid + "退 50%，計" + mid("refundAmount", "退款金額") + "元，請回覆您的退款帳號。",
+      finalShort:"已付" + paid + mid("paidAmount", "已付金額") + "元不退還" + (ind.transfer ? "；事先轉讓親友除外" : "") + "。"
     };
   }
 
-  function build() {
-    var shop = state.shopName.trim() || "本店";
-    var m = industries[state.industry];
-    var t = tiers();
-    var dep = state.deposit;
-    var free = Number(state.freeDays);
-    var remind = Number(state.remindDays);
-    var partial = dep === "30" || dep === "50";
-    var out = {};
+  function build(){
+    var ind = INDUSTRIES[state.industry], n = state.days, d = state.deposit;
+    var t = tiers(n), m = money(d, ind);
+    var detail = ind.detail(), extra = ind.extra();
+    var shopIn = ph("shop", "店名");
+    var heading = function(rest){return val("shop") ? "【" + val("shop") + "｜" + rest + "】" : "【店名】" + rest;};
+    var hello = ph("guest", "姓名") + (val("guest") ? " " : "") + "您好，";
+    var hasSlot = Boolean(val("date") || val("time"));
+    var slot = hasSlot ? ph("date", "日期") + " " + ph("time", "時間") : "【日期】【時間】";
+    var lines = function(a){return a.join("\n");};
+    var list = function(texts){return t.map(function(x, i){return "・" + x.when + "：" + texts[i];});};
+    var summaryLines = list(m.short);
+    var noShow = n === 1 && state.tier === 2;
 
-    var depositRule = partial
-      ? "・訂金：預估費用的 " + dep + "%，收到付款資訊後 24 小時內付清才算保留，到店可折抵。"
-      : dep === "100"
-        ? "・預付／綁卡：完成全額預付或信用卡授權才算保留，到店依實際費用結算。"
-        : "・訂金：目前不預收，回覆確認即保留。";
+    /* 提醒在前一天發出，此時落在哪一段由 n 決定 */
+    var now = n === 1
+      ? "今天是免費取消的最後一天，有變動請在今天內告知。"
+      : "免費取消期限已過，今天取消的處理方式為：" + m.short[n === 3 ? 1 : 2] + "。有變動請儘早告知。";
 
-    out.policy = state.short.policy
-      ? "【" + shop + " " + m.booking + "須知】\n" + depositRule + "\n・取消：" + t.short + "\n・遲到保留 " + m.hold + "，逾時未聯繫視同取消。"
-      : "【" + shop + " " + m.booking + "與取消規定】\n" +
-        "為了保留每位客人的" + m.resource + "，" + m.booking + "前請先閱讀：\n\n" +
-        depositRule + "\n" + t.full.join("\n") + "\n" +
-        "・遲到保留 " + m.hold + "，逾時未聯繫視同取消。\n" +
-        "・" + m.extra + "\n\n" +
-        "完成" + m.booking + "即表示同意以上規定，謝謝您的配合。";
+    var cancelBody = state.tier === 1 ? m.mid : m.final;
+    var cancelOpen = noShow
+      ? hello + "今天" + mid("time", "時間") + "的" + ind.booking + "時間已過，我們尚未等到您，也沒有收到通知。"
+      : hello + "已收到您取消" + (hasSlot ? " " + slot + " " : slot) + ind.booking + "的通知。";
 
-    var pay = partial
-      ? "請於【付款期限】前支付訂金【金額】元（預估費用的 " + dep + "%）至【帳號／付款連結】，付款後回傳帳號末五碼。"
-      : dep === "100"
-        ? "請於【期限】前透過【付款／綁卡連結】完成全額預付或信用卡授權。"
-        : "本次不預收訂金，行程有變請提早告知。";
-    var agree = "請回覆「同意」" + (dep === "0" ? "" : "並完成" + (dep === "100" ? "預付或授權" : "付款")) + "，才算保留成功。";
+    return [
+      {key:"policy", title:"取消政策條款", metric:n + " 天前免費",
+       desc:"放在預約頁面、表單或官方帳號，讓對方在預約前讀到。",
+       full:lines([heading(ind.booking + "與取消政策"), "",
+         "一、" + (d === 100 ? "預付款與保留" : d === 0 ? "保留方式" : "訂金與保留"), m.upfront, "",
+         "二、取消與改期",
+         "天數以日曆日計算，不含" + ind.visit + "當日；當日為 0 天前。"].concat(list(m.full), [
+         "預約成立時已不足 " + n + " 天者，依取消當下所屬的區間辦理。", "",
+         "三、其他",
+         "・" + extra,
+         "・遇天災、停班停課等不可抗力，不受上述期限限制，" + (d === 0 ? "不收取消費，可另約日期。" : "已付款項全額退還，或另約日期。"),
+         "・取消與改期以文字訊息或來電的時間為準：" + ph("contact", "聯絡方式") + "。"])),
+       short:lines([heading(ind.booking + "取消規則"), m.upfront].concat(summaryLines, [
+         "天災等不可抗力不在此限。異動請聯繫" + lead("contact", "聯絡方式") + "。"]))},
 
-    out.confirm = state.short.confirm
-      ? "您好，這裡是" + shop + "，已收到您的" + m.booking + "。\n時間：【日期／時間】\n" + m.detail + "\n" + pay + "\n取消：" + t.short + "\n" + agree
-      : "您好，這裡是" + shop + "，謝謝您的" + m.booking + "，請協助核對：\n\n" +
-        "・時間：【日期／時間】\n・" + m.detail + "\n・姓名／電話：【姓名／電話】\n" +
-        "・付款：" + pay + "\n\n" +
-        "【取消與改期規定】\n" + t.full.join("\n") + "\n・遲到保留 " + m.hold + "。\n\n" +
-        agree + "謝謝您。";
+      {key:"confirm", title:ind.booking + "確認訊息", metric:"回覆「同意」",
+       desc:"預約成立時發出，請對方回覆「同意」，留下紀錄。",
+       full:lines([hello + "以下是您在" + lead("shop", "店名") + (val("shop") ? " " : "") + "的" + ind.booking + "內容：", "",
+         "・日期：" + ph("date", "日期"),
+         "・時間：" + ph("time", "時間"),
+         "・內容：" + detail,
+         "・地點：" + ph("address", "地址"), "",
+         m.upfront, "", "取消規則："].concat(summaryLines, ["",
+         extra, "",
+         "以上無誤請回覆「同意」。收到回覆" + (d ? "與款項" : "") + "後即完成保留。"])),
+       short:lines([hello + "您在" + lead("shop", "店名") + (val("shop") ? " " : "") + "的" + ind.booking + "：" + slot + "，" + detail + "。", m.upfront].concat(summaryLines, [
+         "無誤請回覆「同意」" + (d ? "並完成匯款" : "") + "，謝謝。"]))},
 
-    var when = remind === 1 ? "明天" : remind === 2 ? "後天" : remind + " 天後";
-    var window_;
-    if (remind > free) {
-      window_ = "預約日 " + free + " 天前（含）仍可免費取消或改期。";
-    } else if (remind === free) {
-      window_ = "今天是免費取消或改期的最後一天，如有異動請今天告知。";
-    } else {
-      window_ = "目前已過免費取消期限，若無法前來仍請盡快告知" + (dep === "0" ? "，方便我們安排候補。" : "，費用依先前約定辦理。");
-    }
+      {key:"reminder", title:"前一天提醒", metric:"前 1 天發出",
+       desc:"前一天發出，再確認一次時間與地點。",
+       full:lines([hello + "提醒您明天在" + lead("shop", "店名") + (val("shop") ? " " : "") + "的" + ind.booking + "：", "",
+         "・日期：明天" + lead("date", "日期"),
+         "・時間：" + ph("time", "時間"),
+         "・內容：" + detail,
+         "・地點：" + ph("address", "地址"), "",
+         extra, now, "需要聯繫請撥" + lead("phone", "聯絡電話") + "，或直接回覆這則訊息。明天見。"]),
+       short:lines([hello + "明天" + mid("time", "時間") + "在" + shopIn + (val("shop") ? " " : "") + "有您的" + ind.booking + "（" + detail + "），地點：" + ph("address", "地址") + "。", now, "有事請聯繫" + lead("phone", "聯絡電話") + "。"])},
 
-    out.remind = state.short.remind
-      ? "您好，" + shop + "提醒您" + when + "【日期／時間】有" + m.booking + "。如期前來請回覆「會到」。\n" + window_
-      : "您好，這裡是" + shop + "，提醒您" + when + "有預約：\n\n" +
-        "・時間：【日期／時間】\n・" + m.detail + "\n・地址：【地址】\n\n" +
-        "如期前來請回覆「會到」。" + window_ + "\n" +
-        "遲到保留 " + m.hold + "，期待您的光臨。";
-
-    var got = "您好，" + shop + "已收到您取消【日期／時間】" + m.booking + "的通知。";
-    var late = "通知時間距預約已不到 " + free + " 天";
-
-    if (dep === "0") {
-      out.cancel = state.short.cancel
-        ? got + late + "，本次不收費；下次預約需先付訂金，敬請見諒。"
-        : got + "\n\n" + late + "，為您保留的" + m.resource + "較難再安排給其他客人。本次不收費，下次預約需先付訂金才能保留，敬請理解。\n\n期待下次再為您服務。";
-    } else {
-      var settle = partial
-        ? "已付的 " + dep + "% 訂金會先折抵，多退少補：【補款或退款金額與方式】。"
-        : "將自預付款或綁定信用卡扣收，如有餘額退還：【金額與方式】。";
-      out.cancel = state.short.cancel
-        ? got + late + "，依約定收取【50／100】% 取消費【金額】元。" + settle + "敬請見諒。"
-        : got + "\n\n" + late + "。依您預約時同意的規定，本次取消費為預估費用的【50／100】%，即【金額】元。" + settle + "\n\n" +
-          "造成不便敬請見諒，期待下次再為您服務。";
-    }
-
-    return out;
+      {key:"cancel", title:"臨時取消回覆", metric:"逾期取消",
+       desc:"超過免費期限才取消時使用。先選對方落在哪一段，複製出去的就只有那一段。",
+       full:lines([cancelOpen, "",
+         "依先前確認的規則，目前屬於「" + t[state.tier].when + "」。" + cancelBody, "",
+         noShow ? "若您是臨時有狀況，歡迎回覆讓我們知道。" : "之後有需要，歡迎再與我們預約。"]),
+       short:lines([cancelOpen,
+         "依約屬於「" + t[state.tier].when + "」：" + (state.tier === 1 ? m.midShort : m.finalShort)])}
+    ];
   }
 
-  function render() {
-    var out = build();
-    var free = state.freeDays;
-    var remind = state.remindDays;
-    var labels = { "30": "30% 訂金", "50": "50% 訂金", "100": "全額預付或綁卡", "0": "不收訂金" };
+  function press(buttons, current){
+    buttons.forEach(function(b){b.setAttribute("aria-pressed", String(b === current));});
+  }
 
-    $("note-industry").textContent = industries[state.industry].note;
-    $("note-freeDays").textContent = Number(free) >= 5
-      ? (free === "5" ? "濱登久寫的是 5 天前免費、3 日前 50%、3 日內 100%。" : "7 天前免費。") + "範本寫成前 3 至 " + (free - 1) + " 天收 50%、不到 3 天收 100%。"
-      : free + " 天前（含）免費，之後依時間收費。";
-    $("note-deposit").textContent = depositNotes[state.deposit];
-    $("note-remindDays").textContent = "到店前 " + remind + " 天傳訊息，確認出席與人數。";
-    $("heading-remind").textContent = remind === "1" ? "前一天提醒" : "前 " + remind + " 天提醒";
+  /* 只在文字真的改變時寫入，避免打字時重複播報 */
+  function setText(el, text){
+    if (el.textContent === text) return false;
+    el.textContent = text;
+    return true;
+  }
 
-    ["policy", "confirm", "remind", "cancel"].forEach(function (key) {
-      var box = $("output-" + key);
-      if (box.textContent !== out[key]) {
-        /* A changed message is no longer the one that was copied */
-        box.textContent = out[key];
-        $("status-" + key).textContent = "";
-        $("tpl-" + key).classList.remove("is-marked");
+  function button(label, pressed, cls){
+    return '<button type="button" class="act' + (cls ? " " + cls : "") + '"' + (pressed === undefined ? "" : ' aria-pressed="' + pressed + '"') + "><span>" + label + "</span></button>";
+  }
+
+  /* 範本列表由資料產生一次，之後只更新文字 */
+  build().forEach(function(item){
+    var el = document.createElement("article");
+    el.className = "item";
+    el.id = "item-" + item.key;
+    el.setAttribute("data-view-on", item.key === "policy" || item.key === "confirm" ? "calendar" : "phone");
+    el.innerHTML =
+      '<div class="item-head"><h3></h3><p class="metric"></p></div>' +
+      '<p class="desc"></p>' +
+      '<div class="row actions">' +
+        '<span class="row" role="group" aria-label="版本">' + button("完整版", true) + button("精簡版", false) + "</span>" +
+        button("一鍵複製", undefined, "copy-btn") +
+      "</div>" +
+      '<p class="status" aria-live="polite"></p>' +
+      (item.key === "cancel" ? '<div class="row tier-pick" role="group" aria-label="取消落在哪一段"><span class="tier-label">取消區間</span>' + button("", true) + button("", false) + "</div>" : "") +
+      '<p class="template"></p>';
+    $("items").appendChild(el);
+
+    var modeButtons = all('.actions [role="group"] button', el);
+    var copyBtn = el.querySelector(".copy-btn");
+    var status = el.querySelector(".status");
+    ["full", "short"].forEach(function(mode, i){
+      modeButtons[i].addEventListener("click", function(){
+        state.modes[item.key] = mode;
+        press(modeButtons, modeButtons[i]);
+        render();
+        status.textContent = "目前顯示" + modeName(item.key) + "。";
+      });
+    });
+    copyBtn.addEventListener("click", function(){
+      var current = data.filter(function(x){return x.key === item.key;})[0];
+      var version = modeName(item.key);
+      copy(textOf(current), function(){
+        copyBtn.querySelector("span").textContent = "已複製";
+        status.textContent = "已複製「" + current.title + "」" + version + "。";
+      }, function(){
+        var range = document.createRange();
+        range.selectNodeContents(el.querySelector(".template"));
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        status.textContent = "瀏覽器不允許自動複製。內文已選取，請按 Ctrl＋C、⌘C 或長按複製。";
+      });
+    });
+    all(".tier-pick button", el).forEach(function(b, i, both){
+      b.addEventListener("click", function(){
+        state.tier = i + 1;
+        press(both, b);
+        render();
+      });
+    });
+  });
+
+  function syncFields(){
+    all("#fields .field").forEach(function(wrap){
+      var inds = wrap.getAttribute("data-industries");
+      var dep = wrap.getAttribute("data-deposit");
+      var indOk = !inds || inds.split(",").indexOf(state.industry) !== -1;
+      var depOk = !dep || (dep === "paid" ? state.deposit > 0 : state.deposit === 0);
+      wrap.hidden = !(indOk && depOk);
+    });
+    var lodging = state.industry === "lodging";
+    $("lbl-date").textContent = lodging ? "入住日期" : "日期";
+    $("lbl-time").textContent = lodging ? "預計抵達時間" : "時間";
+    $("lbl-depositAmount").textContent = state.deposit === 100 ? "預付金額（元）" : "訂金金額（元）";
+  }
+
+  function render(){
+    var ind = INDUSTRIES[state.industry], t = tiers(state.days), d = state.deposit;
+    syncFields();
+    data = build();
+    data.forEach(function(item){
+      var el = $("item-" + item.key);
+      setText(el.querySelector("h3"), item.title);
+      setText(el.querySelector(".metric"), item.metric);
+      setText(el.querySelector(".desc"), item.desc);
+      /* 內文有變，這一則的「已複製」就過期了 */
+      if (setText(el.querySelector(".template"), textOf(item))) {
+        el.querySelector(".status").textContent = "";
+        el.querySelector(".copy-btn span").textContent = "一鍵複製";
       }
     });
-
-    $("settings-status").textContent = "目前設定：" + state.industry + "、" + free + " 天前免費取消、" +
-      labels[state.deposit] + "、前 " + remind + " 天提醒。";
+    all(".tier-pick button span").forEach(function(s, i){setText(s, t[i + 1].when);});
+    setText($("summary"), "目前：" + ind.label + "，" + state.days + " 天前免費取消，" + (d === 0 ? "不收訂金" : d === 100 ? "預付全額" : "訂金 " + d + "%") + "。");
+    setText($("industry-note"), ind.note);
+    $("industry-note").hidden = !ind.note;
+    setText($("c1-text"), d === 0
+      ? "不收訂金時，仍要先定好取消費怎麼收：匯款帳號或下次到場時收取。"
+      : "匯款帳號或線上付款可以入帳，退款的方式與天數也先定好。");
   }
 
-  all("[data-group]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var group = btn.getAttribute("data-group");
-      state[group] = btn.getAttribute("data-value");
-      all('[data-group="' + group + '"]').forEach(function (other) {
-        other.setAttribute("aria-pressed", String(other === btn));
-      });
-      render();
-    });
-  });
-
-  all("[data-length]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var key = btn.getAttribute("data-length");
-      state.short[key] = btn.getAttribute("data-value") === "short";
-      all('[data-length="' + key + '"]').forEach(function (other) {
-        other.setAttribute("aria-pressed", String(other === btn));
-      });
-      render();
-    });
-  });
-
-  var shopInput = $("shop-name");
-  var clearShop = $("clear-shop");
-
-  function setShop(value) {
-    state.shopName = value;
-    clearShop.hidden = value.length === 0;
-    render();
-  }
-
-  shopInput.addEventListener("input", function () { setShop(shopInput.value); });
-  clearShop.addEventListener("click", function () {
-    shopInput.value = "";
-    setShop("");
-    shopInput.focus();
-  });
-
-  /* Copy: clipboard API first, hidden textarea second, manual selection last */
-  function legacyCopy(text) {
-    var area = document.createElement("textarea");
-    var previous = document.activeElement;
-    var ok = false;
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
-    document.body.appendChild(area);
-    area.focus();
-    area.select();
-    area.setSelectionRange(0, text.length);
+  function execCopy(text){
+    var ta = document.createElement("textarea"), back = document.activeElement, ok = false;
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
     try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-    document.body.removeChild(area);
-    if (previous && previous.focus) previous.focus();
+    document.body.removeChild(ta);
+    if (back && back.focus) back.focus({preventScroll:true});
     return ok;
   }
 
-  function copyText(text) {
-    function fallback() {
-      return legacyCopy(text) ? Promise.resolve() : Promise.reject(new Error("copy failed"));
+  function copy(text, done, manual){
+    var fallback = function(){ if (execCopy(text)) done(); else manual(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  /* 自填欄位即時連動；瀏覽器返回時保留的欄位值也一併帶入 */
+  function readFields(){
+    all("[data-field]").forEach(function(input){
+      fields[input.getAttribute("data-field")] = input.value;
+    });
+    render();
+  }
+  all("[data-field]").forEach(function(input){
+    input.addEventListener("input", function(){
+      $("fields-status").textContent = "";
+      readFields();
+    });
+  });
+  window.addEventListener("pageshow", readFields);
+
+  $("clear-fields").addEventListener("click", function(){
+    all("[data-field]").forEach(function(input){input.value = "";});
+    readFields();
+    $("fields-status").textContent = "已清空全部欄位。";
+  });
+
+  all("[data-setting]").forEach(function(group){
+    var buttons = all("button", group), name = group.getAttribute("data-setting");
+    buttons.forEach(function(b){
+      b.addEventListener("click", function(){
+        var v = b.getAttribute("data-value");
+        state[name] = name === "industry" ? v : Number(v);
+        press(buttons, b);
+        render();
+      });
+    });
+  });
+
+  /* 查核 */
+  function count(){
+    var done = all(".check.is-checked").length;
+    $("check-count").textContent = done === 4 ? "四項都已確認。" : "已確認 " + done + " 項，還有 " + (4 - done) + " 項。";
+  }
+  all(".check").forEach(function(row){
+    var b = row.querySelector("button");
+    b.addEventListener("click", function(){
+      b.setAttribute("aria-pressed", String(row.classList.toggle("is-checked")));
+      count();
+    });
+  });
+
+  /* 線稿視角：點選或隨捲動切換 */
+  var CAPTIONS = {
+    book:"預約簿：先定下行業、免費取消天數與訂金，再填基本資料。",
+    calendar:"桌曆：取消區間與確認訊息都從日期算起。",
+    phone:"話機：前一天提醒，以及臨時取消的回覆。",
+    slip:"查核單：收款、紀錄、提醒與公告位置。"
+  };
+  var view = "book", section = "";
+  function show(name){
+    if (name === view) return;
+    view = name;
+    all(".stage svg").forEach(function(s){
+      var on = s.getAttribute("data-view") === name;
+      s.classList.toggle("is-active", on);
+      s.setAttribute("aria-hidden", String(!on));
+    });
+    press(all("[data-view-btn]"), document.querySelector('[data-view-btn="' + name + '"]'));
+    $("caption").textContent = CAPTIONS[name];
+  }
+  all("[data-view-btn]").forEach(function(b){
+    b.addEventListener("click", function(){show(b.getAttribute("data-view-btn"));});
+  });
+
+  var lastTarget = null;
+  function onScroll(){
+    var line = window.innerHeight * .38;
+    var bottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+    var current = "settings";
+    ["fields", "templates", "checklist"].forEach(function(id){
+      if ($(id).getBoundingClientRect().top <= line) current = id;
+    });
+    if (bottom) current = "checklist";
+    if (current !== section) {
+      section = current;
+      all(".tabs a").forEach(function(a){
+        if (a.getAttribute("href") === "#" + current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
     }
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text).catch(fallback);
+
+    /* 只在讀到另一則時換圖，保留讀者剛點的視角 */
+    var target = null;
+    all("[data-view-on]").forEach(function(el){
+      if (el.getBoundingClientRect().top <= line) target = el;
+    });
+    if (bottom) target = $("checklist");
+    if (target && target !== lastTarget) {
+      lastTarget = target;
+      show(target.getAttribute("data-view-on"));
     }
-    return fallback();
   }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  window.addEventListener("resize", onScroll);
 
-  all("[data-copy]").forEach(function (btn) {
-    var label = btn.textContent;
-    var timer;
-    btn.addEventListener("click", function () {
-      var key = btn.getAttribute("data-copy");
-      var box = $("output-" + key);
-      var status = $("status-" + key);
-      copyText(box.textContent).then(function () {
-        $("tpl-" + key).classList.add("is-marked");
-        btn.textContent = "已複製";
-        status.textContent = "已複製到剪貼簿。";
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function () { btn.textContent = label; }, 1800);
-      }, function () {
-        var range = document.createRange();
-        range.selectNodeContents(box);
-        var selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        status.textContent = "瀏覽器不允許自動複製。文字已選取，請用「複製」指令。";
-      });
-    });
-  });
-
-  (function () {
-    var btn = $("copy-all");
-    if (!btn) return;
-    var label = btn.textContent;
-    var timer;
-    btn.addEventListener("click", function () {
-      var parts = [
-        ["取消政策條款", "output-policy"],
-        ["訂位確認", "output-confirm"],
-        ["前一天提醒", "output-remind"],
-        ["臨時取消回覆", "output-cancel"]
-      ].map(function (pair) {
-        return "【" + pair[0] + "】\n" + $(pair[1]).textContent.trim();
-      });
-      copyText(parts.join("\n\n")).then(function () {
-        btn.textContent = "已複製全部四則";
-        $("status-all").textContent = "四則訊息已複製到剪貼簿。";
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function () { btn.textContent = label; }, 1800);
-      }, function () {
-        $("status-all").textContent = "瀏覽器不允許自動複製，請逐則複製。";
-      });
-    });
-  })();
-
-  all("[data-check]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var next = btn.getAttribute("aria-pressed") !== "true";
-      btn.setAttribute("aria-pressed", String(next));
-      btn.textContent = next ? "已劃記" : "劃記";
-      btn.parentNode.classList.toggle("is-marked", next);
-      var count = all('[data-check][aria-pressed="true"]').length;
-      $("checklist-status").textContent = "四項中已劃記 " + count + " 項。";
-    });
-  });
-
-  function setPlate(index) {
-    all(".figure-plate").forEach(function (plate) {
-      var on = plate.getAttribute("data-plate") === String(index);
-      plate.classList.toggle("is-active", on);
-      plate.setAttribute("aria-hidden", String(!on));
-    });
-    all("[data-view]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-view") === String(index)));
-    });
-    $("figure-caption").textContent = captions[Number(index)];
-  }
-
-  all("[data-view]").forEach(function (btn) {
-    btn.addEventListener("click", function () { setPlate(btn.getAttribute("data-view")); });
-  });
-
-  if ("IntersectionObserver" in window) {
-    var navObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        all(".nav-tabs a").forEach(function (a) {
-          if (a.getAttribute("href") === "#" + entry.target.id) a.setAttribute("aria-current", "location");
-          else a.removeAttribute("aria-current");
-        });
-      });
-    }, { rootMargin: "-30% 0px -65% 0px" });
-    ["hook", "settings", "templates", "checklist"].forEach(function (id) { navObserver.observe($(id)); });
-
-    var plateObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) setPlate(entry.target.getAttribute("data-plate-target"));
-      });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    all("[data-plate-target]").forEach(function (el) { plateObserver.observe(el); });
-  }
-
-  render();
+  readFields();
+  count();
+  onScroll();
 })();
 </script>
 </body>
