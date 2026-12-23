@@ -1,6 +1,6 @@
 # DESIGN.md 設計規格庫
 
-17 份設計風格規格，格式依 [google-labs-code/design.md](https://github.com/google-labs-code/design.md)：YAML design tokens（顏色、字體、間距、圓角、動態）加上設計理由與互動原則。
+18 份設計風格規格，格式依 [google-labs-code/design.md](https://github.com/google-labs-code/design.md)：YAML design tokens（顏色、字體、間距、圓角、動態）加上設計理由與互動原則。
 
 ## 怎麼用
 
@@ -10,7 +10,7 @@
 
 規格裡的 token 是實際數值、互動是原則描述，AI 照著做就能重現那個風格，不用你形容半天。
 
-## 17 種風格
+## 18 種風格
 
 | 檔案 | 風格 | 適合 |
 |---|---|---|
@@ -31,6 +31,7 @@
 | [DESIGN-lando-norris.md](DESIGN-lando-norris.md) | 沒乾的名字：螢光漆名字可攪可甩、捲動拉絲 | 個人品牌、潮流、賽車感 |
 | [DESIGN-levora.md](DESIGN-levora.md) | 一個圓的電影：同一個圓演完整支片、上下黑邊是操作台 | 影像作品、電影感展示 |
 | [DESIGN-champions-for-good.md](DESIGN-champions-for-good.md) | 終點攝影機：紅色終點線掃場、下一場從線裡寫出 | 活動、競賽、公益、轉播感 |
+| [DESIGN-image-to-life.md](DESIGN-image-to-life.md) | 圖活過來：一段 prompt 把靜態圖變成 perfect loop 活藝術品 | 插畫、海報、主視覺做動態，圖生影片 |
 
 ## 授權
 
