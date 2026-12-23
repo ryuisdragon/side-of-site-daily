@@ -530,6 +530,10 @@ button, input {
         <div class="section-intro">
           <h2 class="section-title">四則訊息</h2>
           <p class="section-desc">【】裡的日期、金額與帳號，貼上後換成實際內容再送出。</p>
+          <div class="template-actions">
+            <button type="button" class="action-btn action-ink" id="copy-all">一鍵複製全部四則</button>
+          </div>
+          <p class="copy-status" id="status-all" aria-live="polite"></p>
         </div>
 
         <ul class="rows">
@@ -911,6 +915,31 @@ button, input {
       });
     });
   });
+
+  (function () {
+    var btn = $("copy-all");
+    if (!btn) return;
+    var label = btn.textContent;
+    var timer;
+    btn.addEventListener("click", function () {
+      var parts = [
+        ["取消政策條款", "output-policy"],
+        ["訂位確認", "output-confirm"],
+        ["前一天提醒", "output-remind"],
+        ["臨時取消回覆", "output-cancel"]
+      ].map(function (pair) {
+        return "【" + pair[0] + "】\n" + $(pair[1]).textContent.trim();
+      });
+      copyText(parts.join("\n\n")).then(function () {
+        btn.textContent = "已複製全部四則";
+        $("status-all").textContent = "四則訊息已複製到剪貼簿。";
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () { btn.textContent = label; }, 1800);
+      }, function () {
+        $("status-all").textContent = "瀏覽器不允許自動複製，請逐則複製。";
+      });
+    });
+  })();
 
   all("[data-check]").forEach(function (btn) {
     btn.addEventListener("click", function () {
