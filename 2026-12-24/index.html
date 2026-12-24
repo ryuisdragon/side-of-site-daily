@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>年終實拿日報｜開版試算</title>
+<meta name="description" content="台灣年終獎金實拿試算：紙走過四色印版、蓋章、裁切、對摺，打開報紙才看到結果。含 90,501 元所得稅 5% 預扣、二代健保 2.11% 補充保費、留任日薪與裸辭可撐月數。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Noto+Serif+TC:wght@900&family=WDXL+Lubrifont+TC&display=swap" rel="stylesheet">
+<style>
+:root{
+  --room:#141c19;--steel:#8d958f;--paper:#e4e2d8;--ink:#211f1d;--soft:#4d4944;
+  --c:#1785a8;--m:#cf3f74;--m-ink:#a3204f;--y:#edc52f;
+  --head:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --body:"Cactus Classical Serif","Noto Serif CJK TC","Songti TC","PMingLiU",serif;
+  --meta:"WDXL Lubrifont TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--room);-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{color:var(--paper);font:16px/1.6 var(--body);overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit;border:0;border-radius:0;background:transparent}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+#stage{position:fixed;inset:0;overflow:hidden}
+#stage canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#stage canvas.drag{cursor:grabbing}
+#arm{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#track{width:1px}
+
+/* rail: where the paper is */
+#rail{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;gap:4px;padding:6px;overflow-x:auto;scrollbar-width:none}
+#rail button{flex:1 0 auto;min-height:40px;padding:2px 8px;font:17px/1.2 var(--meta);border-bottom:5px solid var(--k,var(--steel));background:rgba(20,28,25,.82)}
+#rail button[aria-current=step]{background:var(--paper);color:var(--ink)}
+#rail #auto{background:var(--y);color:var(--ink);border-color:var(--y)}
+
+/* opening title, over the machine starting up */
+#title{position:fixed;z-index:3;left:clamp(16px,6vw,96px);right:16px;bottom:max(24px,6svh);max-width:30em;text-shadow:0 2px 14px #000}
+#title h1{font:400 clamp(46px,11vw,104px)/1.05 var(--meta)}
+#title .q{font:900 clamp(20px,4.6vw,32px)/1.35 var(--head);margin:6px 0}
+#title p{font-size:15px;line-height:1.65}
+.big{margin-top:12px;min-height:56px;padding:6px 40px;background:var(--y);color:var(--ink);font:900 26px var(--head);text-shadow:none}
+#title small{display:block;font:15px var(--meta);margin-top:8px}
+
+/* machine consoles: one bolted onto each unit */
+.console{position:fixed;z-index:4;right:20px;top:50%;width:390px;max-height:calc(100svh - 76px);overflow-y:auto;color:var(--ink);padding:12px 16px 14px;
+  background:radial-gradient(circle at 8px 8px,#4a504c 3px,transparent 4px),radial-gradient(circle at calc(100% - 8px) 8px,#4a504c 3px,transparent 4px),linear-gradient(175deg,#d9d8cf,#bfc0b8);
+  border-top:12px solid var(--k);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 #fff;transition:opacity .25s,visibility .25s}
+.console.off{opacity:0;visibility:hidden;pointer-events:none}
+.console h2{font:900 21px/1.3 var(--head);margin-bottom:6px}
+.ctl{margin-top:8px}
+.ctl>label{display:block;font:900 14px/1.4 var(--head)}
+.num{display:flex;align-items:center;border:2px solid var(--ink);background:var(--paper)}
+.num:focus-within{outline:3px solid var(--c)}
+.num input{flex:1;width:100%;min-width:0;padding:4px 8px;font:24px/1.3 var(--meta);outline:0}
+.num span{font:14px var(--meta);padding:0 8px;white-space:nowrap}
+.drum{height:30px;margin-top:3px;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;border:2px solid var(--ink);
+  background:linear-gradient(90deg,rgba(0,0,0,.65),transparent 30%,transparent 70%,rgba(0,0,0,.65)),repeating-linear-gradient(90deg,#50564f 0 2px,#c9cec8 2px 5px,#7b817b 5px 9px);background-position:0 0,var(--roll,0) 0}
+.hint{font-size:12.5px;line-height:1.45;color:var(--soft)}
+.plates{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.plates button{border:2px solid var(--ink);padding:2px 8px;font:17px/1.35 var(--meta);background:var(--paper)}
+.plates button small{font-size:12px;margin-left:4px}
+.plates button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.lever{width:100%;accent-color:var(--c);margin-top:6px}
+.gauge{margin-top:8px;border-top:2px solid var(--ink);padding-top:4px}
+.gauge b{display:block;font:900 14px/1.4 var(--head)}
+.gauge p{font-size:12.5px;line-height:1.45}
+.bar{position:relative;height:12px;border:1.5px solid var(--ink);margin-top:4px;background:var(--paper)}
+.bar i{position:absolute;top:0;bottom:0;left:0}
+.bar .fill{background:var(--k)}
+.bar .line{width:3px;background:var(--m-ink);top:-4px;bottom:-4px}
+
+/* press counter + climax stamp */
+#meter{position:fixed;z-index:4;left:50%;top:56px;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:4px 16px 6px;text-align:center;min-width:220px;max-width:calc(100% - 16px);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#meter span{display:block;font:14px var(--meta)}
+#meter output{display:block;font:clamp(28px,8vw,46px)/1.1 var(--meta);font-variant-numeric:tabular-nums}
+#stamp{position:fixed;z-index:6;left:max(12px,12vw);top:150px;border:5px double var(--m-ink);color:var(--m-ink);background:rgba(228,226,216,.95);padding:4px 16px;font:900 32px/1.25 var(--head);text-align:center;transform:rotate(-9deg);pointer-events:none}
+#stamp small{display:block;font:18px var(--meta)}
+#stamp.slam{animation:slam .2s cubic-bezier(.6,0,1,1) both}
+@keyframes slam{from{transform:rotate(-9deg) scale(2.4);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+.chip{position:fixed;z-index:6;left:50%;top:100px;font:34px var(--meta);color:var(--m);pointer-events:none;text-shadow:0 2px 8px #000;animation:drop 1s cubic-bezier(.5,0,.9,.5) both}
+@keyframes drop{to{transform:translate(30px,45vh) rotate(16deg);opacity:0}}
+.jolt{animation:jolt .4s linear}
+@keyframes jolt{15%{translate:-7px 4px}30%{translate:6px -4px}50%{translate:-4px 2px}70%{translate:2px -1px}}
+#say{position:fixed;z-index:4;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);background:var(--ink);color:var(--paper);padding:6px 14px;font:17px var(--meta);border:2px solid var(--paper)}
+#say button{margin-left:10px;border-bottom:2px solid var(--y);font:inherit}
+
+/* the opened newspaper */
+#report{position:fixed;inset:0;z-index:10;overflow:auto;overscroll-behavior:contain;background:rgba(10,15,13,.82);padding:14px 10px 30px;color:var(--ink);perspective:1600px}
+.sheet{max-width:1100px;margin:0 auto;background:var(--paper);padding:clamp(14px,3vw,36px);transform-origin:50% 0;animation:open 1.1s cubic-bezier(.2,.7,.2,1) both;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+@keyframes open{0%{transform:rotateX(-78deg) scale(.82);clip-path:inset(0 0 50% 0);filter:brightness(.55)}45%{clip-path:inset(0 0 50% 0)}100%{transform:none;clip-path:inset(-2% -2% -2% -2%);filter:none}}
+.mast{text-align:center;font:400 clamp(44px,12vw,108px)/1.05 var(--meta)}
+.dateline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;border-block:3px double var(--ink);font:14px/1.7 var(--meta)}
+.front{display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px}
+#headline{font:900 clamp(30px,6.4vw,58px)/1.2 var(--head);margin:12px 0 6px;text-wrap:balance;overflow-wrap:anywhere}
+.take{font:clamp(52px,13vw,120px)/1 var(--meta);border-block:6px solid var(--ink);padding:6px 0;margin:8px 0;overflow-wrap:anywhere;text-shadow:-2px 0 rgba(23,133,168,.35),2px 0 rgba(207,63,116,.3)}
+.take small{font-size:.3em;display:block}
+.cliff{border:3px double var(--m-ink);padding:8px 12px;margin-top:14px}
+.cliff b{display:block;font:900 19px/1.4 var(--head);color:var(--m-ink)}
+.cliff div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0;font:16px/1.55 var(--meta)}
+.cliff span{border-top:2px solid var(--ink)}
+.cliff p{font-size:13px;line-height:1.5}
+#report h3{font:900 20px/1.35 var(--head);border-top:4px solid var(--ink);margin-top:16px;padding-top:4px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid var(--ink);padding-top:4px;margin-top:6px}
+.row dt{font:900 15px var(--head)}
+.row dd{font:22px/1.3 var(--meta);text-align:right;min-width:0;overflow-wrap:anywhere}
+.why{font-size:13px;line-height:1.5;color:var(--soft)}
+.stat{font:clamp(28px,6vw,40px)/1.2 var(--meta)}
+.notes{border-top:4px solid var(--ink);margin-top:18px;padding-top:8px;font-size:13px;line-height:1.6}
+.notes ul{padding-left:18px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tools button{flex:1 1 150px;min-height:52px;border:2px solid var(--ink);font:900 19px var(--head)}
+.tools button:hover{background:var(--ink);color:var(--paper)}
+#fallback textarea{width:100%;min-height:160px;border:1px solid var(--ink);font-size:13px;padding:6px;margin-top:8px}
+
+@media(min-width:900px){
+  .front{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:linear-gradient(90deg,transparent calc(52% - 12px),rgba(0,0,0,.09) 52%,transparent calc(52% + 12px))}
+}
+@media(max-width:899px){
+  #rail{gap:3px;padding:4px}
+  #rail button{flex:1 1 auto;font-size:14px;padding:2px 3px;white-space:nowrap}
+  .console{left:0;right:0;bottom:0;top:auto;width:auto;max-height:52svh;padding:8px 12px 14px;border-top-width:8px}
+  .console h2{font-size:18px;margin-bottom:0}
+  .num input{font-size:20px;padding:2px 8px}
+  .drum{height:24px}
+  .ctl{margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sheet{animation:fade .5s both}
+  #stamp.slam,.jolt{animation:none}
+  .console{transition:none}
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="press" aria-hidden="true"></canvas></div>
+<svg id="arm" aria-hidden="true"><path id="armline" fill="none" stroke="#8d958f" stroke-width="7" stroke-linejoin="round"/><circle id="armpin" r="9" fill="#bfc0b8" stroke="#4a504c" stroke-width="4"/></svg>
+
+<nav id="rail" aria-label="紙走到哪一站">
+  <button type="button" id="auto">開印</button>
+  <button type="button" data-go="1" style="--k:var(--c)">C 年終</button>
+  <button type="button" data-go="2" style="--k:var(--m)">M 健保</button>
+  <button type="button" data-go="3" style="--k:var(--y)">Y 發放日</button>
+  <button type="button" data-go="4" style="--k:#000">K 生活</button>
+  <button type="button" id="skip">裁切開報</button>
+</nav>
+
+<main>
+<header id="title">
+  <h1>年終實拿日報</h1>
+  <p class="q">年終多 1 元，實拿反而變少？</p>
+  <p>單次獎金到 90,501 元，整筆預扣 5%：扣 4,525、實拿 85,976，比領 90,500 當下少 4,524 元。二代健保只扣超過投保金額 4 倍的部分，沒有斷崖。全部為估算。</p>
+  <button type="button" class="big" id="start">開印</button>
+  <small>也可以往下捲、拖曳或按方向鍵，親手把紙推過四塊印版。輸入的數字只在你的裝置上計算，不上傳。字型由 Google Fonts 載入。</small>
+</header>
+
+<section class="console off" data-st="1" style="--k:var(--c)" aria-label="青版：年終">
+  <h2>C 青版・年終</h2>
+  <div class="ctl"><label for="bonus">本次年終獎金（稅前）</label>
+    <div class="num"><input id="bonus" type="number" inputmode="numeric" min="0" step="1" placeholder="例 90501"><span>元</span></div>
+    <div class="drum" data-for="bonus" data-step="500" role="slider" tabindex="0" aria-label="年終金額滾輪，左右拖曳或按左右鍵"></div>
+    <input class="lever" id="lever" type="range" min="0" max="600000" step="1" value="0" aria-label="年終金額拉桿，0 到 60 萬">
+    <div class="plates" role="group" aria-label="快速代入金額">
+      <button type="button" data-preset="90500" aria-pressed="false">90,500<small>免預扣頂線</small></button>
+      <button type="button" data-preset="90501" aria-pressed="false">90,501<small>跨線瞬間</small></button>
+      <button type="button" data-preset="95264" aria-pressed="false">95,264<small>實拿反超點</small></button>
+      <button type="button" data-preset="180000" aria-pressed="false">180,000</button>
+      <button type="button" id="sample">帶入範例數字</button>
+      <button type="button" id="clear">清空四版</button>
+    </div>
+    <p class="hint">超過 60 萬請直接輸入。</p>
+  </div>
+  <div class="gauge"><b id="tax-status"></b><p id="tax-sub"></p>
+    <div class="bar" aria-hidden="true"><i class="fill" id="g-bonus"></i><i class="line" id="g-tax"></i></div>
+    <p>紅線：90,501 起扣點。90,501～95,263 元為斷崖區。</p></div>
+</section>
+
+<section class="console off" data-st="2" style="--k:var(--m)" aria-label="洋紅版：健保">
+  <h2>M 洋紅版・健保</h2>
+  <div class="ctl"><label for="insured">健保投保金額（月）</label>
+    <div class="num"><input id="insured" type="number" inputmode="numeric" min="0" step="1" placeholder="例 45800"><span>元</span></div>
+    <div class="drum" data-for="insured" data-step="100" role="slider" tabindex="0" aria-label="投保金額滾輪"></div>
+    <p class="hint">不是月薪。看薪資單或「健保快易通」。</p></div>
+  <div class="ctl"><label for="ytd">今年已領獎金累計</label>
+    <div class="num"><input id="ytd" type="number" inputmode="numeric" min="0" step="1" placeholder="首筆填 0"><span>元</span></div>
+    <div class="drum" data-for="ytd" data-step="1000" role="slider" tabindex="0" aria-label="今年累計滾輪"></div>
+    <p class="hint">同一年的三節、績效獎金。年初首筆填 0。</p></div>
+  <div class="gauge"><b id="nhi-status"></b><p id="nhi-sub"></p>
+    <div class="bar" aria-hidden="true"><i class="fill" id="g-ytd"></i><i class="line" id="g-nhi"></i></div>
+    <p>色條：年度累計含本次。紅線：投保金額 4 倍。</p></div>
+</section>
+
+<section class="console off" data-st="3" style="--k:var(--y)" aria-label="黃版：發放日">
+  <h2>Y 黃版・發放日</h2>
+  <div class="ctl"><label for="date">發放日期</label>
+    <div class="num"><input id="date" type="date"></div>
+    <p class="hint">用來算剩餘天數與適用年度。</p></div>
+  <div class="ctl"><label for="days">距離發放還有幾天想撐</label>
+    <div class="num"><input id="days" type="number" inputmode="numeric" min="1" step="1" placeholder="30"><span>天（最少 1）</span></div>
+    <div class="drum" data-for="days" data-step="1" role="slider" tabindex="0" aria-label="天數滾輪"></div>
+    <p class="hint" id="days-hint"></p></div>
+  <div class="gauge"><p id="year-note"></p></div>
+</section>
+
+<section class="console off" data-st="4" style="--k:#211f1d" aria-label="黑版：生活">
+  <h2>K 黑版・生活</h2>
+  <div class="ctl"><label for="salary">月薪</label>
+    <div class="num"><input id="salary" type="number" inputmode="numeric" min="0" step="1" placeholder="例 50000"><span>元</span></div>
+    <div class="drum" data-for="salary" data-step="1000" role="slider" tabindex="0" aria-label="月薪滾輪"></div>
+    <p class="hint">用來對照日薪。</p></div>
+  <div class="ctl"><label for="expense">每月必要支出</label>
+    <div class="num"><input id="expense" type="number" inputmode="numeric" min="0" step="1" placeholder="例 30000"><span>元</span></div>
+    <div class="drum" data-for="expense" data-step="1000" role="slider" tabindex="0" aria-label="支出滾輪"></div>
+    <p class="hint">房租、飲食、固定帳單。</p></div>
+</section>
+
+<div id="meter" hidden><span id="meter-label"></span><output id="meter-num"></output></div>
+<div id="stamp" hidden>預扣 5%<small id="stamp-amt"></small></div>
+<div id="say" role="status" hidden><span id="say-text"></span><button type="button" id="say-go" hidden></button></div>
+
+<div id="report" role="dialog" aria-modal="true" aria-labelledby="headline" hidden></div>
+</main>
+
+<!-- The report's markup stays inert in a template until the paper is opened. -->
+<template id="news">
+<article class="sheet">
+  <p class="mast">年終實拿日報</p>
+  <p class="dateline"><span id="today"></span><span id="issue"></span><span>估算</span></p>
+  <div class="front">
+    <div>
+      <h2 id="headline" tabindex="-1"></h2>
+      <p id="deck"></p>
+      <p class="take"><small>預估實拿 NT$</small><span id="take"></span></p>
+      <p class="why" id="r-ratio"></p>
+      <aside class="cliff" aria-label="90,500 對照框">
+        <b id="cliff-title"></b>
+        <div><span>獎金 90,500 元<br>預扣 0 元<br>扣稅後 90,500</span><span>獎金 90,501 元<br>預扣 -4,525 元<br>扣稅後 85,976</span></div>
+        <p>只計所得稅，未含補充保費。90,501～95,263 元扣稅後不高於 90,500；95,264 元起才超過。5% 是預繳，全年稅額以隔年申報為準。</p>
+      </aside>
+    </div>
+    <div>
+      <h3>對帳明細</h3>
+      <dl>
+        <div class="row"><dt>本次年終（稅前）</dt><dd id="r-gross"></dd></div>
+        <p class="why">單筆發放總額。</p>
+        <div class="row"><dt>預扣所得稅（5%）</dt><dd id="r-tax" style="color:#a3204f"></dd></div>
+        <p class="why" id="r-tax-why"></p>
+        <div class="row"><dt>二代健保補充保費（2.11%）</dt><dd id="r-nhi" style="color:#0d5a74"></dd></div>
+        <p class="why" id="r-nhi-why"></p>
+        <div class="row"><dt>合計扣款</dt><dd id="r-deduct"></dd></div>
+        <div class="row"><dt>預估實拿</dt><dd id="r-net"></dd></div>
+      </dl>
+      <p class="why" id="r-tax-pos"></p>
+      <p class="why" id="r-nhi-pos"></p>
+      <h3>每多撐 1 天的留任日薪</h3>
+      <p class="stat" id="r-daily"></p><p class="why" id="r-daily-why"></p>
+      <h3>裸辭可撐月數</h3>
+      <p class="stat" id="r-runway"></p><p class="why" id="r-runway-why"></p>
+    </div>
+  </div>
+  <footer class="notes">
+    <ul>
+      <li>5% 是預繳：隔年報稅併入計算，多退少補。</li>
+      <li>免預扣不等於免稅：未達 90,501 元仍要併入所得申報。</li>
+      <li>補充保費：費基最多是本次獎金；單次上限 1,000 萬元。</li>
+    </ul>
+    <p><b>估算聲明與來源：</b>金額皆為估算。所得稅預扣：財政部《薪資所得扣繳辦法》，115 年度非每月給付起扣點 90,501 元。補充保費：衛生福利部中央健康保險署，費率 2.11%。查核日期 2026-12-24。2027 年發放適用的 116 年度起扣點尚未公告，本頁暫以 115 年度數字估算。這不是稅務、財務或法律建議，實際扣款以薪資單及國稅局、健保署公告為準。</p>
+  </footer>
+  <div class="tools">
+    <button type="button" id="copy">複製對帳卡</button>
+    <button type="button" id="download">下載 PNG</button>
+    <button type="button" id="again">再印一次</button>
+  </div>
+  <div id="fallback" hidden><p>無法自動複製，請選取下方文字：</p><textarea id="fallback-text" readonly aria-label="純文字對帳卡摘要"></textarea></div>
+</article>
+</template>
+
+<div id="track" aria-hidden="true"></div>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script id="calc-core">
+/* Pure calculation and wording. No DOM, so it can be tested on its own. */
+var TAX_THRESHOLD = 90501;      // 2026 / 115年度非每月給付薪資起扣點
+var BREAKEVEN_BONUS = 95264;    // 95,264 - floor(95,264*0.05) = 90,501 > 90,500
+var CLIFF_BAND = 5000;
+var NHI_MULT = 4;
+var NHI_SINGLE_CAP = 10000000;  // 單次給付計費費基上限
+var INPUT_MAX = 999999999999;   // keeps arithmetic finite
+
+function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+function fmtDec(n, d) { return isFinite(n) ? Number(n).toFixed(d) : '—'; }
+function parseNum(raw, fallback) {
+  raw = String(raw == null ? '' : raw).trim();
+  if (raw === '') return fallback;
+  var num = Number(raw);
+  if (!isFinite(num) || num < 0) return fallback;
+  return Math.min(num, INPUT_MAX);
+}
+function computeDaysFromDate(dateStr, now) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return { days: 30, rawDiff: 30, valid: false, year: 2027 };
+  var p = dateStr.split('-').map(Number);
+  now = now || new Date();
+  var rawDiff = Math.round((new Date(p[0], p[1] - 1, p[2]) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  return { days: Math.max(1, rawDiff), rawDiff: rawDiff, valid: true, year: p[0] };
+}
+/* raw: strings straight from the inputs; manualDays: the days box was typed in */
+function calc(raw, manualDays, now) {
+  var r = {};
+  r.bonus = Math.floor(parseNum(raw.bonus, 0));
+  r.insured = Math.floor(parseNum(raw.insured, 0));
+  r.ytd = Math.floor(parseNum(raw.ytd, 0));
+  r.salary = Math.floor(parseNum(raw.salary, 0));
+  r.expense = Math.floor(parseNum(raw.expense, 0));
+  r.date = computeDaysFromDate(raw.date, now);
+  r.days = manualDays ? Math.max(1, Math.floor(parseNum(raw.days, 1))) : r.date.days;
+  r.year = r.date.valid ? r.date.year : 2027;
+
+  r.tax = r.bonus >= TAX_THRESHOLD ? Math.round(r.bonus * 5 / 100) : 0;
+  r.nhiThreshold = r.insured * NHI_MULT;
+  r.totalYtd = r.ytd + r.bonus;
+  r.excessTotal = Math.max(0, r.totalYtd - r.nhiThreshold);
+  r.rawNhiBase = Math.min(r.excessTotal, r.bonus);
+  r.nhiBase = Math.min(r.rawNhiBase, NHI_SINGLE_CAP);
+  r.nhiFee = Math.round(r.nhiBase * 211 / 10000); // integer math keeps .5 exact
+
+  r.totalDeduct = r.tax + r.nhiFee;
+  r.net = Math.max(0, r.bonus - r.totalDeduct);
+  r.ratio = r.bonus > 0 ? r.net / r.bonus * 100 : 100;
+  r.dailyStay = r.net / r.days;
+  r.runway = r.expense > 0 ? r.net / r.expense : null;
+  r.inCliff = r.bonus >= TAX_THRESHOLD - CLIFF_BAND && r.bonus <= TAX_THRESHOLD + CLIFF_BAND;
+  return r;
+}
+function words(r, raw) {
+  var w = {}, b = r.bonus, over = TAX_THRESHOLD - b;
+  w.yearNote = r.year === 2026 ? '' : r.year > 2026
+    ? r.year + ' 年發放適用的 ' + (r.year - 1911) + ' 年度起扣點尚未公告，暫以 90,501 元估算。'
+    : r.year + ' 年不適用 115 年度數字，以下僅按 90,501 元試算。';
+  w.issue = r.year >= 2027 ? '估算・' + r.year + ' 發放（暫用 115 年度）' : '估算・115 年度基準';
+
+  w.taxWhy = b === 0 ? '尚未輸入年終獎金金額。' : r.tax > 0
+    ? '單次達 90,501 元起扣點，整筆預扣 5%（屬預繳，隔年報稅多退少補）。'
+    : '未達 90,501 元，不預扣。不等於免稅。';
+  if (b === 0) w.nhiWhy = '尚未輸入年終獎金金額。';
+  else if (r.insured === 0) w.nhiWhy = '未填投保金額，暫以 0 計，保費會高估。';
+  else if (r.nhiFee > 0) w.nhiWhy = '累計超過 4 倍線 ' + fmt(r.nhiThreshold) + ' 元，本次費基 ' + fmt(r.nhiBase) + ' 元 × 2.11%' + (r.rawNhiBase > NHI_SINGLE_CAP ? '（受單次費基上限 1,000 萬元限制）' : '') + '。';
+  else w.nhiWhy = '年度累計獎金 ' + fmt(r.totalYtd) + ' 元未超過投保 4 倍線（' + fmt(r.nhiThreshold) + ' 元），免扣補充保費。';
+
+  if (b < TAX_THRESHOLD) {
+    w.taxStatus = '距起扣點還差 ' + fmt(over) + ' 元（免預扣）';
+    w.taxSub = '再增加 ' + fmt(over) + ' 元即會整筆預扣 5%';
+  } else if (b === TAX_THRESHOLD) {
+    w.taxStatus = '剛好觸及 90,501 元起扣點（整筆扣 5%）';
+    w.taxSub = '再加 ' + fmt(BREAKEVEN_BONUS - b) + ' 元（達 95,264 元）實拿才會反超 90,500 元';
+  } else {
+    w.taxStatus = '已超過起扣點 ' + fmt(b - TAX_THRESHOLD) + ' 元（整筆扣 5%）';
+    w.taxSub = b < BREAKEVEN_BONUS ? '距實拿反超 90,500 元還差 ' + fmt(BREAKEVEN_BONUS - b) + ' 元獎金' : '扣稅後已超過 90,500 元';
+  }
+  if (r.totalYtd <= r.nhiThreshold) {
+    w.nhiStatus = '距 4 倍線還差 ' + fmt(r.nhiThreshold - r.totalYtd) + ' 元';
+    w.nhiSub = '投保 ' + fmt(r.insured) + ' × 4；年度累計 ' + fmt(r.totalYtd) + ' 元未超線';
+  } else {
+    w.nhiStatus = '年度累計已超過 4 倍線 ' + fmt(r.excessTotal) + ' 元';
+    w.nhiSub = '本次計費費基 ' + fmt(r.nhiBase) + ' 元（僅超過部分扣 2.11%，無斷崖）';
+  }
+  w.cliffTitle = b < TAX_THRESHOLD ? '再多 ' + fmt(over) + ' 元就整筆扣 5%'
+    : b === TAX_THRESHOLD ? '比 90,500 多 1 元，當下少拿 4,524 元'
+    : b < BREAKEVEN_BONUS ? '扣稅後仍不高於 90,500 元' : '已過 95,264 元，扣稅後高於 90,500';
+
+  w.headline = '年終 ' + fmt(b) + ' 元，實拿 ' + fmt(r.net) + ' 元';
+  w.deck = (r.tax > 0 ? '跨過 90,501 起扣點，預扣 ' + fmt(r.tax) + ' 元' : '未到 90,501 起扣點，不預扣所得稅') +
+    '；' + (r.nhiFee > 0 ? '補充保費 ' + fmt(r.nhiFee) + ' 元。' : '補充保費 0 元。') +
+    (r.insured === 0 ? '投保金額未填，保費會高估。' : '');
+  w.ratio = '實拿率 ' + (b > 0 ? fmtDec(r.ratio, 1) + '%' : '—') + (r.salary > 0 ? '，約當月薪 ' + fmtDec(r.net / r.salary, 2) + ' 個月' : '') + '。';
+
+  w.daily = 'NT$ ' + fmt(r.dailyStay) + ' / 天';
+  if (r.salary > 0) {
+    var normal = r.salary / 30;
+    w.dailyWhy = '實拿 ' + fmt(r.net) + ' ÷ ' + fmt(r.days) + ' 天；約為日常日薪 ' + fmt(normal) + ' 元（月薪÷30）的 ' + fmtDec(r.dailyStay / normal, 2) + ' 倍。';
+  } else w.dailyWhy = '實拿 ' + fmt(r.net) + ' ÷ 剩餘 ' + fmt(r.days) + ' 天（填入月薪可對照日常日薪倍數）。';
+  w.runway = r.runway === null ? '—' : fmtDec(r.runway, 2) + ' 個月';
+  w.runwayWhy = r.runway === null ? '請填入大於 0 的每月必要支出以計算裸辭可撐月數。'
+    : '月支出 ' + fmt(r.expense) + '。以實拿 ÷ 每月必要支出估算，約可支撐 ' + fmt(Math.round(r.runway * 30)) + ' 天基本生活開銷。';
+
+  var lines = [
+    '【年終實拿試算對帳卡（估算）】',
+    '發放日期：' + (raw.date || '未指定') + (r.year >= 2027 ? '（116年度起扣點未公告，暫以2026年90,501元估算）' : '（115年度基準）'),
+    '────────────────',
+    '本次年終毛額：NT$ ' + fmt(b),
+    '預扣所得稅(5%)：- NT$ ' + fmt(r.tax) + (r.tax > 0 ? '（達90,501起扣點，報稅多退少補）' : '（未達90,501免預扣，非免稅）'),
+    '二代健保(2.11%)：- NT$ ' + fmt(r.nhiFee) + '（投保4倍線 ' + fmt(r.nhiThreshold) + ' 元，累計 ' + fmt(r.totalYtd) + ' 元，本次費基 ' + fmt(r.nhiBase) + ' 元）',
+    '預估實拿金額：NT$ ' + fmt(r.net) + (b > 0 ? '（實拿率 ' + fmtDec(r.ratio, 1) + '%）' : ''),
+    '────────────────',
+    '每多撐1天留任日薪：NT$ ' + fmt(r.dailyStay) + ' / 天（共 ' + fmt(r.days) + ' 天）',
+    '裸辭可撐月數：' + (r.runway === null ? '未填支出' : fmtDec(r.runway, 2) + ' 個月（月支出 ' + fmt(r.expense) + ' 元）')
+  ];
+  if (r.inCliff) lines.push('跨線提醒（只計所得稅）：90,500 扣稅後 90,500；90,501 扣 4,525 後 85,976。');
+  lines.push('以上為估算，非稅務或法律建議。來源：財政部薪資所得扣繳辦法、健保署（2026-12-24 查）');
+  w.summary = lines.join('\n');
+  return w;
+}
+</script>
+
+<script id="engine">
+/* The press tower. Draws only; the app gives it a journey position T and a few ink values. */
+var ENGINE = (function () {
+'use strict';
+var PI = Math.PI, END = 9.7, OPEN_AT = 9.55, FOLD_AT = 5.7;
+/* units are spaced wider than the printed stretch above each nip, so the next unit never hides fresh ink */
+var UY = [0, .9, 1.8, 2.7], PH = 1.2, STAMP_Y = 3.7, CUT_S = 4.3;
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function ss(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+function mix(a, b, t) { return a + (b - a) * t; }
+function track(keys, T) {
+  var i = 0; while (i < keys.length - 2 && T > keys[i + 1][0]) i++;
+  var a = keys[i], b = keys[i + 1], t = ss((T - a[0]) / (b[0] - a[0]));
+  return a.map(function (v, j) { return mix(v, b[j], t); });
+}
+/* paper position: the press holds at each unit, then pulls */
+var SKEYS = [[0, -.5], [.25, -.3], [.75, .7], [1.25, .7], [1.75, 1.6], [2.25, 1.6], [2.75, 2.5], [3.25, 2.5], [3.75, 3.4], [4.25, 3.4], [4.8, CUT_S], [END, CUT_S]];
+function paperAt(T) { return track(SKEYS, T)[1]; }
+/* T, look-at y, width, height, yaw, pitch, z */
+var CAM = (function () {
+  var k = [[0, -.3, 1.7, 1.4, -.75, .16, 0], [.3, -.2, 1.65, 1.4, -.6, .14, 0]];
+  UY.forEach(function (y, i) {
+    var yaw = i % 2 ? .34 : -.34;
+    k.push([i + .75, y + .2, 1.42, 1.12, yaw, .08, 0], [i + 1.25, y + .2, 1.42, 1.12, yaw * .82, .06, 0]);
+  });
+  k.push([4.8, 3.7, 1.3, 1.45, -.12, .02, 0], [5.3, 3.7, 1.3, 1.45, -.08, .02, 0],
+    [5.85, 3.4, 1.8, 1.8, .55, .05, 0], [6.35, 3.6, 1.5, 1.6, .2, .06, 0], [7.1, 3.7, 1.4, 1.05, -.3, .12, .1],
+    [8.2, 3.8, 1.2, .9, .05, .06, .9], [9.3, 3.8, 1.1, 1.32, 0, 0, .9], [END, 3.8, 1.06, 1.28, 0, 0, .9]);
+  return k;
+})();
+function scene(T, o) {
+  var c = track(CAM, T), calm = !!o.calm;
+  var free = T > 5.85, unfold = ss((T - 8.35) / .9);
+  var s = {
+    T: T, S: paperAt(T), free: free,
+    knife: clamp((T - 5.55) / .5, 0, 1),
+    fold: ss((T - 6.15) / .9) * (1 - unfold),
+    lift: ss((T - 7.0) / 1.1),
+    head: T < 4.6 || T > 5.3 ? 0 : T < 5 ? Math.pow(clamp((T - 4.6) / .4, 0, 1), 3) : 1 - ss((T - 5.05) / .25),
+    marked: T >= 4.98,
+    cam: { ty: c[1], w: c[2], h: c[3], yaw: calm ? 0 : c[4] + (o.tx || 0) * .09, pitch: calm ? 0 : c[5] + (o.ty || 0) * .05, tz: c[6] }
+  };
+  s.cy = mix(CUT_S - PH / 2, 3.8, ss((T - 5.9) / .8));
+  var swing = calm ? 0 : Math.sin(PI * clamp((T - 7.0) / 1.3, 0, 1));
+  s.turn = .7 * swing; s.tip = -.22 * swing; s.roll = calm ? 0 : -.05 * swing;
+  if (o.jolt) { s.cam.ty += o.jolt * .03 * Math.sin(o.jolt * 24); s.cam.roll = o.jolt * .012 * Math.sin(o.jolt * 31); }
+  return s;
+}
+/* page rows of the cut sheet. v: 0 page top, 1 page bottom; the lower half curls behind */
+function sheetRows(s) {
+  var F = s.fold, wc = mix(.36, .006, Math.pow(F, .6)), N = 40, half = PH / 2, low = [], y = 0, z = 0, i;
+  for (i = 1; i <= N; i++) {
+    var d = half / N, A = F * PI * (1 - Math.exp(-(i - .5) * d / wc));
+    y -= Math.cos(A) * d; z -= Math.sin(A) * d;
+    low.push({ y: y, z: z - .004 * F, ny: -Math.sin(A), nz: Math.cos(A), v: .5 + i * d / PH });
+  }
+  var rows = low.reverse();
+  for (i = 0; i <= N; i++) rows.push({ y: i * half / N, z: 0, ny: 0, nz: 1, v: .5 - i / N / 2 });
+  return rows;
+}
+/* place the free sheet: returns a function (x, y, z, isNormal) -> world */
+function placer(s) {
+  var piv = PH / 4 * s.fold, cw = Math.cos(s.turn), sw = Math.sin(s.turn), cp = Math.cos(s.tip), sp = Math.sin(s.tip), cr = Math.cos(s.roll), sr = Math.sin(s.roll);
+  return function (x, y, z, n) {
+    if (!n) y -= piv;
+    var a = x * cr - y * sr, b = x * sr + y * cr, b2 = b * cp - z * sp, c2 = b * sp + z * cp, p = [a * cw + c2 * sw, b2, -a * sw + c2 * cw];
+    if (!n) { p[1] += s.cy; p[2] += .9 * s.lift + .004; }
+    return p;
+  };
+}
+/* camera fitted into the part of the screen the consoles leave free: ox,oy in NDC, fw,fh free fraction */
+function view(cam, W, H, frame) {
+  var t = Math.tan(.25), asp = W / H, dist = Math.max(cam.h / frame.fh, cam.w / (asp * frame.fw)) / 2 / t;
+  var cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  var b = [sy * cp, sp, cy * cp], r = [cy, 0, -sy], u = [b[1] * r[2] - b[2] * r[1], b[2] * r[0] - b[0] * r[2], b[0] * r[1] - b[1] * r[0]];
+  var roll = cam.roll || 0, cr = Math.cos(roll), sr = Math.sin(roll);
+  var r2 = r.map(function (v, i) { return v * cr + u[i] * sr; }); u = u.map(function (v, i) { return v * cr - r[i] * sr; }); r = r2;
+  var e = [b[0] * dist, cam.ty + b[1] * dist, cam.tz + b[2] * dist];
+  function dot(a, c) { return a[0] * c[0] + a[1] * c[1] + a[2] * c[2]; }
+  var f = 1 / t, n = .05, far = dist + 9, A = (far + n) / (far - n), B = -2 * far * n / (far - n), ox = frame.ox, oy = frame.oy;
+  var rows = [
+    [0, 1, 2].map(function (i) { return r[i] * f / asp - b[i] * ox; }).concat(-dot(r, e) * f / asp + dot(b, e) * ox),
+    [0, 1, 2].map(function (i) { return u[i] * f - b[i] * oy; }).concat(-dot(u, e) * f + dot(b, e) * oy),
+    [-b[0] * A, -b[1] * A, -b[2] * A, dot(b, e) * A + B],
+    [-b[0], -b[1], -b[2], dot(b, e)]];
+  var m = new Float32Array(16);
+  for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) m[j * 4 + i] = rows[i][j];
+  return { m: m, e: e };
+}
+function project(V, x, y, z, W, H) {
+  var m = V.m, w = m[3] * x + m[7] * y + m[11] * z + m[15];
+  return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5 + .5) * W, (.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5) * H];
+}
+
+/* ---------- WebGL ---------- */
+var VS = 'attribute vec3 aP,aN;attribute vec2 aT;uniform mat4 uVP,uM;varying vec3 vP,vN,vL;varying vec2 vT;' +
+  'void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vL=aP;vN=(uM*vec4(aN,0.)).xyz;vT=aT;gl_Position=uVP*w;}';
+var FS = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
+  'varying vec3 vP,vN,vL;varying vec2 vT;uniform int uKind;uniform vec3 uColor,uEye;' +
+  'uniform sampler2D uT0,uT1,uT2,uT3,uMark;uniform vec4 uNips,uErr,uPick;uniform float uFree,uS,uNip,uCover,uSmear,uStamp,uLight;uniform vec2 uAxis;' +
+  'const vec3 PAPER=vec3(.894,.886,.847);' +
+  'float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}' +
+  'float one(sampler2D t,vec2 u){return (u.x<0.||u.x>1.||u.y<0.||u.y>1.)?0.:texture2D(t,u).a;}' +
+  /* five taps along the direction of travel: the faster the rollers, the longer the smear */
+  'float ink(sampler2D t,vec2 u){float a=0.;for(int i=0;i<5;i++)a+=one(t,u+vec2(0.,(float(i)-2.)*uSmear));return a*.2;}' +
+  'void main(){vec3 n=normalize(vN),v=normalize(uEye-vP),L=normalize(vec3(-.3,.4,1.)),c;float d=max(dot(n,L),0.);' +
+  'if(uKind==0){bool back=dot(n,v)<0.;if(back)n=-n;' +
+  ' float fib=hash(floor(vT*vec2(520.,640.)));c=PAPER*(.965+.05*fib);vec4 on=max(vec4(uFree),step(uNips,vec4(vP.y)));' +
+  ' if(!back){' +
+  '  float C=ink(uT0,vT+uErr.x*vec2(-.034,.007))*on.x,M=ink(uT1,vT+uErr.y*vec2(.03,.012))*on.y,Y=ink(uT2,vT+uErr.z*vec2(.008,-.027))*on.z,K=ink(uT3,vT)*on.w;' +
+  '  c*=mix(vec3(1.),vec3(.10,.53,.68),C*.95);c*=mix(vec3(1.),vec3(.84,.22,.45),M*.95);c*=mix(vec3(1.),vec3(.96,.80,.15),Y);c*=mix(vec3(1.),vec3(.135,.125,.12),K*.96);' +
+  '  vec2 q=(vT-vec2(.66,.3))*vec2(1.,1.2)/(.3*mix(1.9,1.,uStamp));q=mat2(.966,.259,-.259,.966)*q;' +
+  '  if(uStamp>0.&&abs(q.x)<.5&&abs(q.y)<.5){float s=texture2D(uMark,q+.5).a*uStamp*(.7+.3*hash(floor(vT*300.)));c=mix(c,c*vec3(.70,.10,.28),s);}' +
+  '  float wet=max(C,max(M,K));c+=pow(max(dot(n,normalize(L+v)),0.),40.)*(.04+.2*wet);' +
+  ' }' +
+  ' c*=.74+.3*max(dot(n,L),0.);if(back)c*=.78;' +
+  ' if(uFree<.5){for(int i=0;i<4;i++){float q=vP.y-uNips[i];c*=1.-.4*exp(-q*q/.0016);}}' +
+  '}else if(uKind==2){' + /* plate cylinder: carries its own plate */
+  ' float phi=atan(vP.y-uAxis.x,-(vP.z-uAxis.y));float q=uNip+.055*phi;vec2 u=vec2(vP.x+.5,fract((uS-q)/1.2));' +
+  ' float a=dot(uPick,vec4(one(uT0,u),one(uT1,u),one(uT2,u),one(uT3,u)));vec3 r=reflect(-v,n);float hi=smoothstep(.5,.95,r.y)*.5+.25*exp(-(r.y-.1)*(r.y-.1)*90.);' +
+  ' c=mix(vec3(.6,.63,.61)*(.34+.62*d),uColor*(.45+.7*d),max(a*step(abs(vP.x),.5),uCover*.6))+hi*.5;' +
+  '}else if(uKind==1){vec3 r=reflect(-v,n);float b=smoothstep(.4,.85,r.y)*.7+.4*exp(-(r.y-.05)*(r.y-.05)*90.);c=uColor*(.35+.75*d)+b*.55;' +
+  ' c*=.93+.07*step(.5,fract(atan(vL.y,vL.z)*2.5));' +
+  '}else{c=uColor*(.42+.66*d);}' +
+  'float pool=uKind==0&&uFree>.5?1.:uLight;' +
+  'gl_FragColor=vec4(c*pool+(hash(gl_FragCoord.xy)-.5)*.012,1.);}';
+
+var INK = [[.09, .52, .66], [.81, .25, .45], [.93, .77, .18], [.13, .12, .115]];
+var STEEL = [.36, .39, .37], FRAME = [.235, .325, .285];
+function GL(canvas) {
+  var gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+  if (!gl) return null;
+  function shader(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  var prog = gl.createProgram(), U = {};
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+  ['aP', 'aN', 'aT'].forEach(function (n, i) { gl.bindAttribLocation(prog, i, n); });
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  'uVP uM uKind uColor uEye uT0 uT1 uT2 uT3 uMark uNips uErr uPick uFree uS uNip uCover uSmear uStamp uLight uAxis'.split(' ')
+    .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  var tex = [0, 1, 2, 3, 4].map(function (i) {
+    var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.uniform1i(U[i < 4 ? 'uT' + i : 'uMark'], i);
+    return t;
+  });
+  function upload(i, cv) {
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  function mesh(data) {
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    return { b: b, n: data.length / 8, mode: gl.TRIANGLES };
+  }
+  function cylinder(seg, rad) {
+    var d = [];
+    function v(x, y, z, nx, ny, nz) { d.push(x, y, z, nx, ny, nz, 0, 0); }
+    for (var i = 0; i < seg; i++) {
+      var a = i / seg * 2 * PI, b = (i + 1) / seg * 2 * PI, y0 = Math.cos(a) * rad(i), z0 = Math.sin(a) * rad(i), y1 = Math.cos(b) * rad(i + 1), z1 = Math.sin(b) * rad(i + 1);
+      v(-1, y0, z0, 0, Math.cos(a), Math.sin(a)); v(1, y0, z0, 0, Math.cos(a), Math.sin(a)); v(-1, y1, z1, 0, Math.cos(b), Math.sin(b));
+      v(-1, y1, z1, 0, Math.cos(b), Math.sin(b)); v(1, y0, z0, 0, Math.cos(a), Math.sin(a)); v(1, y1, z1, 0, Math.cos(b), Math.sin(b));
+      [-1, 1].forEach(function (s) { v(s, 0, 0, s, 0, 0); v(s, y0, z0, s, 0, 0); v(s, y1, z1, s, 0, 0); });
+    }
+    return mesh(d);
+  }
+  function cube() {
+    var d = [];
+    [0, 1, 2].forEach(function (a) {
+      [-1, 1].forEach(function (s) {
+        [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].forEach(function (q) {
+          var p = [0, 0, 0], n = [0, 0, 0]; p[a] = s; p[(a + 1) % 3] = q[0]; p[(a + 2) % 3] = q[1]; n[a] = s;
+          d.push(p[0], p[1], p[2], n[0], n[1], n[2], 0, 0);
+        });
+      });
+    });
+    return mesh(d);
+  }
+  var cyl = cylinder(48, function () { return 1; }), gear = cylinder(64, function (i) { return [.9, 1.07, 1.07, .9][i % 4]; }), box = cube();
+  var strip = { b: gl.createBuffer(), n: 0, mode: gl.TRIANGLE_STRIP };
+  var IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  function draw(m) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.b);
+    [[3, 0], [3, 12], [2, 24]].forEach(function (a, i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, a[0], gl.FLOAT, false, 32, a[1]); });
+    gl.drawArrays(m.mode, 0, m.n);
+  }
+  function part(m, kind, color, x, y, z, sx, sy, sz, spin) {
+    var c = Math.cos(spin || 0), s = Math.sin(spin || 0);
+    gl.uniform1i(U.uKind, kind); gl.uniform3fv(U.uColor, color);
+    gl.uniformMatrix4fv(U.uM, false, new Float32Array([sx, 0, 0, 0, 0, c * sy, s * sy, 0, 0, -s * sz, c * sz, 0, x, y, z, 1]));
+    draw(m);
+  }
+  function paper(d, free) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, strip.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW); strip.n = d.length / 8;
+    gl.uniform1i(U.uKind, 0); gl.uniform1f(U.uFree, free); gl.uniformMatrix4fv(U.uM, false, IDENT); draw(strip);
+  }
+  function web(S, from, to) {
+    var d = [];
+    if (to <= from) return;
+    for (var i = 0; i <= 48; i++) {
+      var y = mix(from, to, i / 48), v = (S - y) / PH;
+      d.push(-.5, y, 0, 0, 0, 1, 0, v, .5, y, 0, 0, 0, 1, 1, v);
+    }
+    paper(d, 0);
+  }
+  return {
+    setPage: function (layers) { layers.forEach(function (cv, i) { upload(i, cv); }); },
+    setMark: function (cv) { upload(4, cv); },
+    draw: function (s, W, H, frame, st) {
+      var V = view(s.cam, W, H, frame);
+      gl.viewport(0, 0, W, H); gl.clearColor(.078, .11, .098, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      gl.uniformMatrix4fv(U.uVP, false, V.m); gl.uniform3fv(U.uEye, V.e); gl.uniform1f(U.uS, s.S); gl.uniform2f(U.uAxis, 0, 0);
+      gl.uniform4fv(U.uNips, UY); gl.uniform4fv(U.uErr, st.err); gl.uniform1f(U.uSmear, st.smear); gl.uniform1f(U.uStamp, st.stamp);
+      var lit = st.light * (1 - .45 * s.lift);
+      gl.uniform1f(U.uLight, lit);
+      var spin = s.S / .055;
+      /* back wall ribs, side frames */
+      for (var k = -3; k <= 3; k++) part(box, 3, [.1, .145, .128], k * .52, 2.2, -1.3, .02, 4, .02);
+      [-.66, .66].forEach(function (x) { part(box, 3, FRAME, x, 1.8, -.1, .03, 2.85, .05); });
+      part(box, 3, FRAME, 0, -1.02, -.2, .8, .05, .5);
+      /* paper roll */
+      part(cyl, 3, [.8, .79, .75], 0, -.72, -.3, .5, .27, .27, -s.S / .27); part(cyl, 1, STEEL, 0, -.72, -.3, .7, .055, .055, -s.S / .27);
+      UY.forEach(function (y, i) {
+        gl.uniform1f(U.uNip, y); gl.uniform2f(U.uAxis, y - .07, .058); gl.uniform1f(U.uCover, st.cover[i]);
+        gl.uniform4f(U.uPick, +(i === 0), +(i === 1), +(i === 2), +(i === 3));
+        /* a slim plate cylinder just under the nip; the printed face above it stays in view */
+        part(cyl, 1, STEEL, 0, y - .07, -.058, .56, .055, .055, spin);
+        part(cyl, 2, INK[i], 0, y - .07, .058, .56, .055, .055, -spin);
+        [-.69, .69].forEach(function (x) {
+          part(box, 3, [.2, .29, .25], x, y - .07, 0, .035, .13, .14);
+          part(gear, 1, INK[i], x, y - .07, .15, .02, .085, .085, -spin);
+          part(gear, 1, STEEL, x, y + .1, .15, .02, .085, .085, spin + PI / 16);
+        });
+      });
+      gl.uniform2f(U.uAxis, 0, 0);
+      /* stamp head */
+      if (s.head > 0 || (s.T > 4.2 && s.T < 5.7)) {
+        /* parked off to the side, swings in and strikes */
+        var hz = mix(.5, .035, s.head), hx = mix(.95, .17, s.head), hy = STAMP_Y + .24;
+        part(box, 3, [.64, .13, .31], hx, hy, hz, .17, .13, .022);
+        part(box, 1, STEEL, hx, hy, hz + .18, .025, .025, .17);
+        part(box, 3, FRAME, hx + .35, hy, hz + .35, .37, .03, .03);
+      }
+      if (!s.free) web(s.S, -.72, CUT_S + 1.5);
+      else {
+        web(s.S, -.72, CUT_S - PH - .002);
+        var rows = sheetRows(s), place = placer(s), d = [];
+        rows.forEach(function (r) {
+          var n = place(0, r.ny, r.nz, true);
+          [0, 1].forEach(function (u) { var p = place(u - .5, r.y, r.z); d.push(p[0], p[1], p[2], n[0], n[1], n[2], u, r.v); });
+        });
+        paper(d, 1);
+      }
+      if (s.knife > 0 && s.knife < 1) {
+        var kz = mix(.6, .012, Math.sin(PI * s.knife));
+        part(box, 1, [.75, .77, .74], 0, CUT_S - PH, kz, .66, .008, .016);
+        part(box, 3, FRAME, 0, CUT_S - PH, kz + .05, .68, .035, .025);
+      }
+      return V;
+    }
+  };
+}
+
+/* ---------- 2D fallback: the same tower head-on ---------- */
+function Flat(canvas) {
+  var g = canvas.getContext('2d');
+  if (!g) return null;
+  var tinted = [], mark = null;
+  var CSS = ['#1785A8', '#CF3F74', '#EDC52F', '#2b2926'];
+  return {
+    setPage: function (layers) { tinted = layers; },
+    setMark: function (cv) { mark = cv; },
+    draw: function (s, W, H, frame, st) {
+      var cam = { ty: s.cam.ty, w: s.cam.w, h: s.cam.h, yaw: 0, pitch: 0, tz: s.cam.tz, roll: s.cam.roll };
+      var V = view(cam, W, H, frame);
+      function P(x, y, z) { return project(V, x, y, z || 0, W, H); }
+      function slab(x0, y0, x1, y1, z, color) { var a = P(x0, y1, z), b = P(x1, y0, z); g.fillStyle = color; g.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
+      function roller(y, half, rad, z, color, phase) {
+        slab(-half, y - rad, half, y + rad, z, color);
+        for (var i = 0; i < 4; i++) { var f = ((i / 4 + phase / 6.2832) % 1 + 1) % 1; slab(-half, y - rad + f * rad * 1.8, half, y - rad + f * rad * 1.8 + rad * .18, z, 'rgba(0,0,0,.3)'); }
+      }
+      /* one horizontal slice of the page between two sheet rows */
+      function slice(a, b, place, free) {
+        var p0 = P.apply(null, place(-.5, a.y, a.z)), p1 = P.apply(null, place(.5, b.y, b.z));
+        var x = p0[0], w = p1[0] - x, top = p0[1], h = p1[1] - top, v0 = Math.min(a.v, b.v), v1 = Math.max(a.v, b.v);
+        g.fillStyle = h < 0 ? '#cfcdc3' : '#e4e2d8'; g.fillRect(x, Math.min(top, p1[1]), w, Math.abs(h) + 1);
+        if (h < 0 || v0 < 0 || v1 > 1) return;
+        var mid = place(0, (a.y + b.y) / 2, 0)[1];
+        g.globalCompositeOperation = 'multiply';
+        tinted.forEach(function (cv, i) {
+          if (!free && mid < UY[i]) return;
+          var off = [[-.034, .007], [.03, .012], [.008, -.027], [0, 0]][i], e = i < 3 ? st.err[i] : 0;
+          g.drawImage(cv, 0, v0 * cv.height, cv.width, Math.max(1, (v1 - v0) * cv.height), x - e * off[0] * w, top + e * off[1] * w, w, h + .6);
+        });
+        g.globalCompositeOperation = 'source-over';
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#141c19'; g.fillRect(0, 0, W, H);
+      slab(-.69, -1.05, -.63, 4.7, -.1, '#3c5247'); slab(.63, -1.05, .69, 4.7, -.1, '#3c5247');
+      roller(-.72, .5, .27, -.3, '#cfcdc2', s.S / .27);
+      var end = s.free ? CUT_S - PH : CUT_S + 1.5, flat = function (x, y, z) { return [x, y, z]; };
+      slab(-.5, -.72, .5, end, 0, '#e4e2d8');
+      for (var y = Math.max(-.72, s.S - PH); y < Math.min(end, s.S) - .001; y += .05) {
+        var y1 = Math.min(y + .05, s.S, end);
+        slice({ y: y1, z: 0, v: (s.S - y1) / PH }, { y: y, z: 0, v: (s.S - y) / PH }, flat, false);
+      }
+      UY.forEach(function (y, i) { roller(y - .07, .58, .055, .05, st.cover[i] ? CSS[i] : '#8d958f', s.S / .055); slab(-.63, y - .15, -.58, y + .01, .06, CSS[i]); slab(.58, y - .15, .63, y + .01, .06, CSS[i]); });
+      if (s.free) {
+        var rows = sheetRows(s), place = placer(s);
+        for (var i = 0; i < rows.length - 1; i++) slice(rows[i + 1], rows[i], place, true);
+      }
+      if (st.stamp > 0 && mark && s.fold < .05) {
+        var vv = .3, cy = s.free ? s.cy + PH * (.5 - vv) : s.S - PH * vv, m = P(.16, cy, s.free ? .9 * s.lift : 0), sz = (P(.3, cy)[0] - P(0, cy)[0]) * (1.9 - .9 * st.stamp);
+        g.globalAlpha = st.stamp; g.drawImage(mark, m[0] - sz / 2, m[1] - sz / 2, sz, sz); g.globalAlpha = 1;
+      }
+      if (s.head > 0) { var sx = mix(.8, 0, s.head); slab(sx, STAMP_Y + .11, sx + .34, STAMP_Y + .37, mix(.5, .035, s.head), 'rgba(163,32,79,' + (.95 - .5 * s.head) + ')'); }
+      if (s.knife > 0 && s.knife < 1) slab(-.72, CUT_S - PH - .01, -.72 + 1.44 * Math.sin(PI * s.knife), CUT_S - PH + .01, 0, '#c9ccc6');
+      g.fillStyle = 'rgba(10,14,12,' + clamp(1 - st.light, 0, 1) + ')'; g.fillRect(0, 0, W, H);
+      return V;
+    }
+  };
+}
+return { END: END, OPEN_AT: OPEN_AT, FOLD_AT: FOLD_AT, UY: UY, scene: scene, paperAt: paperAt, sheetRows: sheetRows, view: view, project: project, GL: GL, Flat: Flat, clamp: clamp, ss: ss };
+})();
+</script>
+
+<script id="app">
+(function () {
+'use strict';
+var E = ENGINE, clamp = E.clamp;
+function $(id) { return document.getElementById(id); }
+function text(id, v) { $(id).textContent = v; }
+var IDS = ['bonus', 'insured', 'ytd', 'date', 'days', 'salary', 'expense'];
+var SAMPLE = { bonus: '90501', insured: '45800', ytd: '0', date: '2027-01-15', days: '', salary: '50000', expense: '30000' };
+var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+var consoles = Array.prototype.slice.call(document.querySelectorAll('.console'));
+var railBtns = Array.prototype.slice.call(document.querySelectorAll('[data-go]'));
+var manualDays = false, state, say, wasOver = false;
+var canvas = $('press'), press = null, raf = 0, last = 0, dirty = true;
+var cur = 0, T = 0, intro = 0, auto = null, ride = null, opened = false, jolt = 0, stampAmt = 0, stampOn = false, pastStamp = false, tilt = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
+var vw = 0, vh = 0, step = 600;
+
+/* ---- page art: one layer per plate, halftone at that plate's screen angle. No take-home figure is ever printed here. ---- */
+var ORDER = ['c', 'm', 'y', 'k'], COLOR = ['#1785A8', '#CF3F74', '#EDC52F', '#211F1D'], ANGLE = [15, 75, 0, 45];
+function canvasOf(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+var layers = ORDER.map(function () { return canvasOf(1024, 1024); });
+var META = '"WDXL Lubrifont TC","PingFang TC","Microsoft JhengHei",sans-serif', HEAD = '"Noto Serif TC","Songti TC",serif';
+function filled(id) { return String($(id).value).trim() !== ''; }
+function coverage() {
+  return [filled('bonus') ? 1 : 0, (filled('insured') ? .5 : 0) + (filled('ytd') ? .5 : 0), filled('date') || filled('days') ? 1 : 0, (filled('salary') ? .5 : 0) + (filled('expense') ? .5 : 0)];
+}
+function dots(g, i, x, y, w, h, tone, round) {
+  var a = ANGLE[i] * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a), cell = 13, rad = cell * Math.sqrt(tone / Math.PI) * 1.06;
+  var cx = x + w / 2, cy = y + h / 2, n = Math.ceil(Math.sqrt(w * w + h * h) / 2 / cell);
+  g.beginPath();
+  for (var u = -n; u <= n; u++) for (var v = -n; v <= n; v++) {
+    var px = cx + (u * cos - v * sin) * cell, py = cy + (u * sin + v * cos) * cell;
+    if (round ? Math.pow((px - cx) / (w / 2), 2) + Math.pow((py - cy) / (h / 2), 2) > 1 : px < x || px > x + w || py < y || py > y + h) continue;
+    g.moveTo(px + rad, py); g.arc(px, py, rad, 0, 6.2832);
+  }
+  g.fill();
+}
+function composePage() {
+  var r = state, max = Math.max(220000, r.bonus, r.totalYtd, r.nhiThreshold) * 1.1;
+  function tall(v) { return v > 0 ? Math.max(8, v / max * 270) : 0; }
+  layers.forEach(function (cv, i) {
+    var g = cv.getContext('2d');
+    if (!g) return;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1024, 1024);
+    g.setTransform(1.024, 0, 0, 1024 / 1200, 0, 0);
+    g.fillStyle = COLOR[i]; g.textAlign = 'center'; g.textBaseline = 'middle';
+    function words1(s, y, size, fam, w) { g.font = (w || 400) + ' ' + size + 'px ' + fam; g.fillText(s, 500, y, 930); }
+    words1('年終實拿日報', 105, 158, META);              // on all four plates: rich black
+    if (i === 0 && r.bonus > 0) dots(g, i, 90, 500 - tall(r.bonus), 260, tall(r.bonus), .75);
+    if (i === 1 && filled('insured')) g.fillRect(270, 500 - tall(r.nhiThreshold), 330, 12);
+    if (i === 1 && r.totalYtd > 0 && (filled('insured') || filled('ytd'))) dots(g, i, 300, 500 - tall(r.totalYtd), 270, tall(r.totalYtd), .55);
+    if (i === 2 && coverage()[2]) { var d = Math.min(340, 140 + Math.sqrt(r.days) * 22); dots(g, i, 720 - d / 2, 350 - d / 2, d, d, .9, true); dots(g, i, 40, 450, 920, 60, .4); }
+    if (i === 3) {
+      g.fillRect(40, 196, 920, 8); g.fillRect(40, 210, 920, 2); g.fillRect(40, 510, 920, 8);
+      words1('開版・' + (say.issue), 244, 40, META);
+      if (r.runway !== null) for (var m = 0; m < Math.ceil(Math.min(24, r.runway)); m++) dots(g, i, 590 + (m % 6) * 62, 440 - Math.floor(m / 6) * 60, 50 * Math.min(1, r.runway - m), 50, .9);
+      words1('打開看', 570, 56, HEAD, 900);
+      words1(r.bonus > 0 ? '本次年終 ' + fmt(r.bonus) + ' 元' : '等年終金額上版', 700, 66, HEAD, 900);
+      words1('青：本次年終　洋紅：年度累計／4 倍線', 1110, 36, META);
+      words1('黃：等待天數　黑：可撐月數', 1160, 36, META);
+    }
+    dots(g, i, 60 + i * 225, 780, 200, 260, i === 3 ? .25 : .5);
+  });
+}
+function markCanvas() {
+  var c = canvasOf(512, 512), g = c.getContext('2d');
+  if (!g) return c;
+  g.strokeStyle = g.fillStyle = '#A3204F'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 22; g.beginPath(); g.arc(256, 256, 232, 0, 6.2832); g.stroke();
+  g.lineWidth = 7; g.beginPath(); g.arc(256, 256, 204, 0, 6.2832); g.stroke();
+  g.font = '900 118px ' + HEAD; g.fillText('預扣 5%', 256, 262, 370);
+  g.font = '400 52px ' + META; g.fillText('起扣點 90,501', 256, 374, 300); g.fillText('整筆預扣', 256, 140);
+  return c;
+}
+
+/* ---- the press counter and the climax ---- */
+var count = { shown: 0, target: null, id: 0 };
+function meter(label, target) {
+  text('meter-label', label);
+  if (count.target === target) return;
+  var from = count.target === null ? target : count.shown, start = null;
+  count.target = target; cancelAnimationFrame(count.id);
+  if (motion.matches || from === target) { count.shown = target; text('meter-num', 'NT$ ' + fmt(target)); return; }
+  count.id = requestAnimationFrame(function tick(t) {
+    if (start === null) start = t;
+    var k = clamp((t - start) / 700, 0, 1);
+    count.shown = from + (target - from) * k * k;
+    text('meter-num', 'NT$ ' + fmt(count.shown));
+    if (k < 1) count.id = requestAnimationFrame(tick); else count.shown = target;
+  });
+}
+function slam() {
+  var s = $('stamp');
+  s.hidden = false; s.classList.remove('slam'); void s.offsetWidth; s.classList.add('slam');
+  stampOn = true;
+  if (motion.matches) return;
+  jolt = 1;
+  var m = $('meter'); m.classList.remove('jolt'); void m.offsetWidth; m.classList.add('jolt');
+  var chip = document.createElement('span');
+  chip.className = 'chip'; chip.setAttribute('aria-hidden', 'true'); chip.textContent = '-' + fmt(state.tax);
+  document.body.appendChild(chip);
+  setTimeout(function () { chip.remove(); }, 1100);
+}
+
+/* ---- inputs ---- */
+function rawValues() { var o = {}; IDS.forEach(function (id) { o[id] = $(id).value; }); return o; }
+function render() {
+  if (!manualDays) $('days').value = filled('date') ? String(computeDaysFromDate($('date').value).days) : '';
+  var raw = rawValues();
+  state = calc(raw, manualDays);
+  say = words(state, raw);
+  var r = state, has = r.bonus > 0;
+  $('lever').value = String(Math.min(600000, r.bonus));
+  document.querySelectorAll('[data-preset]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-preset')) === r.bonus)); });
+  document.querySelectorAll('.drum').forEach(function (d) {
+    var v = Number($(d.getAttribute('data-for')).value) || 0;
+    d.style.setProperty('--roll', (v / Number(d.getAttribute('data-step')) * 4 % 900) + 'px');
+    d.setAttribute('aria-valuenow', String(v)); d.setAttribute('aria-valuemin', '0');
+  });
+  text('tax-status', has ? say.taxStatus : '所得稅起扣點 90,501 元');
+  text('tax-sub', has ? say.taxSub : '達到起扣點，整筆預扣 5%。');
+  text('nhi-status', filled('insured') ? say.nhiStatus : '健保投保 4 倍線');
+  text('nhi-sub', filled('insured') ? say.nhiSub : has ? '未填投保金額，暫以 0 計，保費會高估。' : '僅超過部分扣 2.11%，無斷崖。');
+  text('days-hint', manualDays ? '目前使用手動輸入天數；變更發放日期可重新自動換算。'
+    : !r.date.valid ? '未選發放日期時以 30 天計，也可直接輸入。'
+    : r.date.rawDiff <= 0 ? '已過發放日，以 1 天計；可手動調整。'
+    : '發放日減今天，尚餘 ' + fmt(r.date.rawDiff) + ' 天，可改寫。');
+  text('year-note', say.yearNote || '發放年度 2026，適用 115 年度起扣點。');
+  var max = Math.max(220000, r.bonus, r.totalYtd, r.nhiThreshold) * 1.1;
+  $('g-bonus').style.width = r.bonus / max * 100 + '%';
+  $('g-tax').style.left = TAX_THRESHOLD / max * 100 + '%';
+  $('g-ytd').style.width = r.totalYtd / max * 100 + '%';
+  $('g-nhi').style.left = r.nhiThreshold / max * 100 + '%';
+  text('stamp-amt', '-' + fmt(r.tax) + ' 元');
+  /* crossing the line while standing at the machine */
+  var over = r.tax > 0;
+  if (over && !wasOver && Math.abs(cur - 1) < .45) { stampAmt = 2.4; slam(); meter('扣稅後', r.bonus - r.tax); }
+  if (!over) { stampOn = false; stampAmt = 0; }
+  wasOver = over;
+  if (has) say_(null);
+  dirty = true; wake();
+}
+function say_(msg, button, fn) {
+  $('say').hidden = !msg;
+  if (!msg) return;
+  text('say-text', msg);
+  var b = $('say-go'); b.hidden = !button;
+  if (button) { b.textContent = button; b.onclick = fn; }
+}
+
+/* ---- journey ---- */
+function scrollFor(t) { return t * step; }
+function jump(t, smooth) { window.scrollTo({ top: scrollFor(t), behavior: smooth && !motion.matches ? 'smooth' : 'auto' }); wake(); }
+function measure() {
+  var w = document.documentElement.clientWidth, h = window.innerHeight;
+  if (w === vw && Math.abs(h - vh) < 160) return false;
+  var t = vw ? window.scrollY / step : 0;
+  vw = w; vh = h; step = Math.max(420, h * .85);
+  $('track').style.height = (E.END * step + h) + 'px';
+  if (t) window.scrollTo(0, scrollFor(t));
+  return true;
+}
+function needBonus() {
+  if (state.bonus > 0) return false;
+  say_('青版還是空的。填入大於 0 的年終金額，紙才會往下走。', '帶入範例數字', function () { setAll(SAMPLE); });
+  return true;
+}
+function stopAuto() { if (auto) { auto = null; text('auto', '開印'); } }
+function startAuto() {
+  if (opened) return;
+  if (auto) { stopAuto(); return; }
+  var at = window.scrollY / step;
+  auto = { next: at < .9 ? 1 : Math.min(6, Math.floor(at + .1) + 1), wait: 0 };
+  text('auto', '停機'); say_(null); wake();
+}
+/* the motor: stop at each unit long enough to use it, then run on to the newspaper */
+function drive(dt) {
+  if (!auto) return false;
+  if (auto.next > 1 && needBonus()) { jump(1); stopAuto(); return false; }
+  var goal = auto.next >= 6 ? E.END : auto.next, at = window.scrollY / step;
+  if (auto.wait > 0) { auto.wait -= dt; if (auto.wait <= 0) auto.next++; return true; }
+  var speed = goal === E.END ? 1.05 : .9, nx = motion.matches ? goal : Math.min(goal, at + speed * dt);
+  window.scrollTo(0, scrollFor(nx));
+  if (nx >= goal - .01) {
+    if (goal === E.END) { auto = null; text('auto', '開印'); return false; }
+    if (auto.next === 1 && needBonus()) { stopAuto(); return false; }
+    auto.wait = motion.matches ? 1.2 : auto.next === 5 ? 1.4 : 2.4;
+  }
+  return true;
+}
+function skip() {
+  if (opened) return;
+  stopAuto();
+  if (needBonus()) { jump(1); return; }
+  say_(null);
+  ride = { from: Math.max(cur, E.FOLD_AT - .2), to: E.END, t: 0, dur: motion.matches ? 1.4 : 4.2 };
+  jump(E.END); wake();
+}
+function openPaper() {
+  if (opened) return;
+  opened = true; stopAuto(); say_(null);
+  var box = $('report');
+  box.appendChild($('news').content.cloneNode(true));
+  fillNews();
+  $('copy').addEventListener('click', copy);
+  $('download').addEventListener('click', download);
+  $('again').addEventListener('click', again);
+  box.hidden = false; box.scrollTop = 0;
+  $('rail').hidden = true; $('meter').hidden = true; $('stamp').hidden = true;
+  $('headline').focus({ preventScroll: true });
+  text('live', '已打開報紙。' + say.headline + '。');
+}
+function again() {
+  var box = $('report');
+  box.hidden = true; box.textContent = '';
+  opened = false; $('rail').hidden = false; text('live', '紙倒回去了，四版數字保留，可在各站修改。');
+  ride = { from: E.END, to: 0, t: 0, dur: motion.matches ? .01 : 2.2 };
+  window.scrollTo(0, 0); count.target = null; // the stamp lifts by itself as the paper rewinds past it
+  wake(); $('auto').focus({ preventScroll: true });
+}
+function fillNews() {
+  var r = state, d = new Date();
+  text('today', '中華民國 ' + (d.getFullYear() - 1911) + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日');
+  text('issue', say.issue);
+  text('headline', say.headline);
+  text('deck', say.deck + say.yearNote);
+  text('take', fmt(r.net));
+  text('r-ratio', say.ratio);
+  text('cliff-title', say.cliffTitle);
+  text('r-gross', 'NT$ ' + fmt(r.bonus));
+  text('r-tax', r.tax > 0 ? '- NT$ ' + fmt(r.tax) : 'NT$ 0');
+  text('r-nhi', r.nhiFee > 0 ? '- NT$ ' + fmt(r.nhiFee) : 'NT$ 0');
+  text('r-deduct', 'NT$ ' + fmt(r.totalDeduct));
+  text('r-net', 'NT$ ' + fmt(r.net));
+  text('r-tax-why', say.taxWhy);
+  text('r-nhi-why', say.nhiWhy);
+  text('r-tax-pos', '起扣點位置：' + say.taxStatus + '。' + say.taxSub + '。');
+  text('r-nhi-pos', r.insured > 0 ? '4 倍線位置：' + say.nhiStatus + '。' + say.nhiSub + '。' : '4 倍線位置：投保金額未填。');
+  text('r-daily', say.daily);
+  text('r-daily-why', say.dailyWhy);
+  text('r-runway', say.runway);
+  text('r-runway-why', say.runwayWhy);
+  $('fallback-text').value = say.summary;
+}
+
+/* ---- frame ---- */
+function wake() { if (!raf && !document.hidden) { last = last && performance.now() - last < 200 ? last : performance.now() - 16; raf = requestAnimationFrame(frame); } }
+function frame(now) {
+  raf = 0;
+  var dt = clamp((now - last) / 1000, 0, .1); last = now;
+  var calm = motion.matches, busy = false;
+  if (intro < 1) { intro = calm ? 1 : Math.min(1, intro + dt / 2.6); busy = true; }
+  if (drive(dt)) busy = true;
+  var prevS = E.paperAt(T), goal = opened ? E.END : window.scrollY / step;
+  if (!opened && !ride && goal > 1.2 && !(state.bonus > 0)) { goal = 1.2; window.scrollTo(0, scrollFor(goal)); needBonus(); }
+  goal = clamp(goal, 0, E.END);
+  if (ride) {
+    ride.t += dt;
+    var k = clamp(ride.t / ride.dur, 0, 1);
+    cur = ride.from + (ride.to - ride.from) * (ride.to < ride.from ? E.ss(k) : k);
+    if (k >= 1) ride = null;
+    busy = true;
+  } else {
+    cur += (goal - cur) * (calm ? 1 : 1 - Math.exp(-dt * 7));
+    if (Math.abs(goal - cur) > .0008) busy = true; else cur = goal;
+  }
+  T = cur;
+  /* climax */
+  var past = T >= 4.98;
+  if (past && !pastStamp && state.tax > 0) slam();
+  if (!past && pastStamp) { stampOn = false; stampAmt = 0; }
+  pastStamp = past;
+  if (stampOn && stampAmt < 1) { stampAmt = calm ? 1 : Math.min(1, stampAmt + dt * 7); busy = true; }
+  if (stampAmt > 1) { stampAmt = Math.max(1, stampAmt - dt); busy = true; }
+  if (jolt > 0) { jolt = Math.max(0, jolt - dt * 2.4); busy = true; }
+  if (!calm && Math.abs(aim.x - tilt.x) + Math.abs(aim.y - tilt.y) > .004) {
+    tilt.x += (aim.x - tilt.x) * (1 - Math.exp(-dt * 6)); tilt.y += (aim.y - tilt.y) * (1 - Math.exp(-dt * 6)); busy = true;
+  }
+  var vel = E.paperAt(T) - prevS;
+  if (Math.abs(vel) > .0005) busy = true;
+  draw(vel, calm);
+  var rewinding = ride && ride.to < ride.from; // 再印一次 starts past OPEN_AT: don't reopen on the way back
+  if (!opened && !rewinding && T >= E.OPEN_AT && state.bonus > 0) openPaper();
+  if (busy) wake();
+}
+function draw(vel, calm) {
+  var narrow = vw < 900, st = clamp(Math.round(T), 0, 9);
+  /* which console is bolted on right now, and how much room it takes */
+  var panel = null, weight = 0;
+  consoles.forEach(function (el, i) {
+    var dist = Math.abs(T - (i + 1)), on = dist < .42 && !opened;
+    el.classList.toggle('off', !on);
+    if (dist < .55) { weight = 1 - E.ss((dist - .25) / .3); panel = el; }
+  });
+  var frameBox = { ox: 0, oy: 0, fw: 1, fh: 1 };
+  var title = 1 - E.ss((T - .05) / .4);
+  if (panel) {
+    if (narrow) { var ph = (panel.offsetHeight || vh * .45) * weight; frameBox.oy = (ph - 48 * weight) / vh; frameBox.fh = Math.max(.3, 1 - (ph + 48) / vh); }
+    else { var pw = 430 * weight; frameBox.ox = -pw / vw; frameBox.fw = 1 - pw / vw; }
+  }
+  if (title > 0) { if (narrow) { frameBox.oy = .42 * title; frameBox.fh = 1 - .46 * title; } else { frameBox.ox = .42 * title; frameBox.fw = 1 - .4 * title; } }
+  $('title').hidden = title <= .02 || opened; $('title').style.opacity = title;
+  railBtns.forEach(function (b) { if (Number(b.getAttribute('data-go')) === st) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  /* counter */
+  var showMeter = !opened && state.bonus > 0 && ((T > 4.45 && T < 6.4) || (stampOn && st === 1));
+  $('meter').hidden = !showMeter;
+  if (showMeter) { var cut = state.tax > 0 && (T >= 4.98 || st === 1); meter(cut ? '扣稅後' : T >= 4.98 ? '未達起扣點，免預扣' : '本次年終（稅前）', cut ? state.bonus - state.tax : state.bonus); }
+  $('stamp').hidden = !(stampOn && showMeter);
+  if (!press) return;
+  var d = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(vw * d), H = Math.round(vh * d);
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  if (dirty) { composePage(); press.setPage(layers); dirty = false; }
+  var s = E.scene(T, { calm: calm, jolt: calm ? 0 : jolt, tx: tilt.x, ty: tilt.y });
+  if (intro < 1) { var back = 1 - E.ss(intro); s.cam.yaw -= back * .5; s.cam.w *= 1 + back * .5; s.cam.h *= 1 + back * .5; s.S -= back * .8; }
+  /* plates arrive out of register and settle while the sheet sits at their unit */
+  var err = [0, 1, 2].map(function (i) { return 1 - E.ss((T - (i + .8)) / .55); });
+  err = err.map(function (e, i) { return e + (calm ? 0 : clamp(vel * 9, -.5, .5)) * (i % 2 ? -1 : 1); });
+  err.push(0);
+  var V = press.draw(s, W, H, frameBox, {
+    err: err, cover: coverage(), smear: calm ? 0 : clamp(Math.abs(vel) * .12, 0, .012),
+    stamp: s.marked && stampOn ? clamp(stampAmt, 0, 1) : 0, light: .25 + .75 * E.ss(intro * 1.4)
+  });
+  arm(panel && !narrow && !opened ? panel : null, V, weight);
+}
+/* the steel arm that ties a console to its unit; the console rides with the unit */
+function arm(panel, V, weight) {
+  var line = $('armline'), pin = $('armpin');
+  consoles.forEach(function (el) { if (vw < 900) el.style.transform = ''; });
+  if (!panel) { line.setAttribute('d', ''); pin.setAttribute('cx', '-99'); return; }
+  var i = Number(panel.getAttribute('data-st')) - 1, p = E.project(V, .7, E.UY[i] - .09, .05, vw, vh);
+  var half = (panel.offsetHeight || 400) / 2, cy = clamp(p[1], half + 58, vh - half - 10), x = vw - 410;
+  panel.style.transform = 'translateY(' + (cy - vh / 2 - half) + 'px)';
+  if (weight <= .9) { line.setAttribute('d', ''); pin.setAttribute('cx', '-99'); return; }
+  var mx = (p[0] + x) / 2;
+  line.setAttribute('d', 'M' + p[0] + ' ' + p[1] + 'H' + mx + 'L' + x + ' ' + cy + 'h6');
+  pin.setAttribute('cx', p[0]); pin.setAttribute('cy', p[1]);
+}
+
+/* ---- copy and PNG ---- */
+function copied(ok) {
+  text('copy', ok ? '已複製' : '請手動複製');
+  text('live', ok ? '對帳卡已複製' : '無法自動複製，請選取下方文字');
+  $('fallback').hidden = ok;
+  if (!ok) $('fallback-text').select();
+}
+function legacyCopy() {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = say.summary; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand('copy'); ta.remove(); return !!ok;
+  } catch (e) { return false; }
+}
+function copy() {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(say.summary).then(function () { copied(true); }, function () { copied(legacyCopy()); });
+  else copied(legacyCopy());
+}
+function buildImage() {
+  var cw = 1080, pad = 60, cv = canvasOf(cw, 4200), g = cv.getContext('2d'), y = 36;
+  g.fillStyle = '#E4E2D8'; g.fillRect(0, 0, cw, 4200); g.textBaseline = 'top';
+  function para(str, size, fam, color, weight) {
+    g.font = (weight || 400) + ' ' + size + 'px ' + fam; g.fillStyle = color || '#211F1D';
+    var line = '';
+    (str.match(/[0-9A-Za-z,.%$-]+|[\s\S]/g) || []).forEach(function (tok) {
+      if (line && g.measureText(line + tok).width > cw - pad * 2) { g.fillText(line, pad, y); y += size * 1.4; line = ''; }
+      line += tok;
+    });
+    g.fillText(line, pad, y); y += size * 1.4;
+  }
+  function rule(h) { y += 8; g.fillStyle = '#211F1D'; g.fillRect(pad, y, cw - pad * 2, h); y += h + 14; }
+  var BODY = '"Cactus Classical Serif","Songti TC",serif';
+  para('年終實拿日報', 110, META); rule(3);
+  para($('today').textContent + '　' + say.issue, 28, META); rule(3);
+  para(say.headline, 58, HEAD, '#211F1D', 900);
+  para(say.deck + say.yearNote, 30, BODY);
+  rule(8); para('預估實拿 NT$ ' + fmt(state.net), 90, META); para(say.ratio, 26, BODY); rule(8);
+  [['本次年終（稅前）', $('r-gross').textContent, ''], ['預扣所得稅（5%）', $('r-tax').textContent, say.taxWhy], ['二代健保補充保費（2.11%）', $('r-nhi').textContent, say.nhiWhy], ['合計扣款', $('r-deduct').textContent, '']].forEach(function (row) {
+    g.font = '900 32px ' + HEAD; g.fillStyle = '#211F1D'; g.fillText(row[0], pad, y + 6);
+    g.textAlign = 'right'; g.font = '400 44px ' + META; g.fillText(row[1], cw - pad, y); g.textAlign = 'left'; y += 58;
+    if (row[2]) para(row[2], 24, BODY, '#4D4944');
+  });
+  rule(3); para(say.cliffTitle, 34, HEAD, '#A3204F', 900);
+  para('只計所得稅：90,500 扣稅後 90,500；90,501 扣 4,525 後 85,976。95,264 元起扣稅後才超過 90,500。', 24, BODY);
+  rule(6);
+  para('每多撐 1 天的留任日薪　' + say.daily, 36, HEAD, '#211F1D', 900); para(say.dailyWhy, 24, BODY, '#4D4944');
+  para('裸辭可撐月數　' + say.runway, 36, HEAD, '#211F1D', 900); para(say.runwayWhy, 24, BODY, '#4D4944');
+  rule(3);
+  para('金額皆為估算，非稅務、財務或法律建議。來源：財政部《薪資所得扣繳辦法》、衛生福利部中央健康保險署，2026-12-24 查核。2027 年發放暫用 115 年度起扣點。5% 是預繳，隔年報稅多退少補；免預扣不等於免稅。', 22, BODY);
+  var out = canvasOf(cw, Math.min(4200, Math.ceil(y + 40)));
+  out.getContext('2d').drawImage(cv, 0, 0);
+  return out;
+}
+function download() {
+  function fail() { text('download', '無法產生圖片，請改用截圖'); text('live', '無法產生圖片，請改用截圖'); }
+  try {
+    buildImage().toBlob(function (blob) {
+      if (!blob) return fail();
+      var a = document.createElement('a'), url = URL.createObjectURL(blob);
+      a.href = url; a.download = '年終實拿日報.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }, 'image/png');
+  } catch (e) { fail(); }
+}
+
+/* ---- events ---- */
+function setAll(v) { manualDays = false; IDS.forEach(function (id) { $(id).value = v[id] || ''; }); render(); }
+function nudge(id, delta) {
+  var el = $(id), v = Number(el.value) || 0;
+  el.value = String(Math.max(id === 'days' ? 1 : 0, v + delta));
+  if (id === 'days') manualDays = true;
+  render();
+}
+IDS.forEach(function (id) {
+  $(id).addEventListener('input', function () { if (id === 'days') manualDays = true; if (id === 'date') manualDays = false; render(); });
+});
+$('date').addEventListener('change', function () { manualDays = false; render(); });
+$('lever').addEventListener('input', function () { $('bonus').value = this.value; render(); });
+document.querySelectorAll('[data-preset]').forEach(function (b) { b.addEventListener('click', function () { $('bonus').value = b.getAttribute('data-preset'); render(); }); });
+document.querySelectorAll('.drum').forEach(function (d) {
+  var id = d.getAttribute('data-for'), unit = Number(d.getAttribute('data-step')), from = null;
+  d.addEventListener('pointerdown', function (e) { from = e.clientX; if (d.setPointerCapture) d.setPointerCapture(e.pointerId); });
+  d.addEventListener('pointermove', function (e) {
+    if (from === null) return;
+    var n = Math.trunc((e.clientX - from) / 5);
+    if (n) { from += n * 5; nudge(id, n * unit); }
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) { d.addEventListener(t, function () { from = null; }); });
+  d.addEventListener('keydown', function (e) {
+    var dir = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+    if (dir) { e.preventDefault(); nudge(id, dir * unit * (e.shiftKey ? 10 : 1)); }
+  });
+});
+$('sample').addEventListener('click', function () { setAll(SAMPLE); });
+$('clear').addEventListener('click', function () { setAll({}); });
+$('start').addEventListener('click', startAuto);
+$('auto').addEventListener('click', startAuto);
+$('skip').addEventListener('click', skip);
+railBtns.forEach(function (b) { b.addEventListener('click', function () {
+  stopAuto();
+  var n = Number(b.getAttribute('data-go'));
+  if (n > 1 && needBonus()) n = 1;
+  jump(n, true);
+}); });
+/* drag the machine with a mouse; touch already scrolls natively */
+var grab = null;
+function bindCanvas() {
+  canvas.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') return; grab = e.clientY; canvas.classList.add('drag'); if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', function (e) { if (grab === null) return; window.scrollBy(0, (grab - e.clientY) * 2.2); grab = e.clientY; });
+  ['pointerup', 'pointercancel'].forEach(function (t) { canvas.addEventListener(t, function () { grab = null; canvas.classList.remove('drag'); }); });
+}
+/* a hand on the machine takes over from the motor and from any scripted run */
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (t) {
+  window.addEventListener(t, function (e) {
+    var el = e.target;
+    if (el && (el.id === 'auto' || el.id === 'start' || el.id === 'skip')) return;
+    stopAuto();
+    if (ride && !opened && t !== 'keydown') ride = null;
+  }, { passive: true });
+});
+window.addEventListener('scroll', wake, { passive: true });
+window.addEventListener('resize', function () { measure(); wake(); });
+window.addEventListener('pointermove', function (e) {
+  if (e.pointerType === 'touch') return;
+  aim.x = e.clientX / vw * 2 - 1; aim.y = e.clientY / vh * 2 - 1; wake();
+}, { passive: true });
+document.addEventListener('visibilitychange', wake);
+if (motion.addEventListener) motion.addEventListener('change', wake);
+
+/* ---- boot ---- */
+function replaceCanvas() { var fresh = canvas.cloneNode(false); canvas.parentNode.replaceChild(fresh, canvas); canvas = fresh; }
+function useFlat() { press = E.Flat(canvas); if (press) press.setMark(markCanvas()); dirty = true; }
+if (!/[?&]nogl\b/.test(location.search)) {
+  try { press = E.GL(canvas); if (press) press.setMark(markCanvas()); } catch (err) { console.warn(err); press = null; replaceCanvas(); }
+}
+if (!press) useFlat();
+bindCanvas();
+canvas.addEventListener('webglcontextlost', function () { replaceCanvas(); bindCanvas(); useFlat(); wake(); });
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
+measure();
+render();
+if (document.fonts && document.fonts.load) {
+  Promise.all(['400 40px "WDXL Lubrifont TC"', '900 40px "Noto Serif TC"'].map(function (f) { return document.fonts.load(f, '年終實拿日報開版打開看本次估算預扣整筆起扣點元0123456789'); }))
+    .then(function () { dirty = true; if (press) press.setMark(markCanvas()); wake(); }, function () {});
+}
+})();
+</script>
+</body>
+</html>
