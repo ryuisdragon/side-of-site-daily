@@ -46,7 +46,7 @@ button{cursor:pointer;touch-action:manipulation}
 #title small{display:block;font:15px var(--meta);margin-top:8px}
 
 /* machine consoles: one bolted onto each unit */
-.console{position:fixed;z-index:4;right:20px;top:50%;width:390px;max-height:calc(100svh - 76px);overflow-y:auto;color:var(--ink);padding:12px 16px 14px;
+.console{position:fixed;z-index:4;right:20px;top:50%;width:390px;max-height:calc(100svh - 76px);overflow-y:auto;overscroll-behavior:contain;color:var(--ink);padding:12px 16px 14px;
   background:radial-gradient(circle at 8px 8px,#4a504c 3px,transparent 4px),radial-gradient(circle at calc(100% - 8px) 8px,#4a504c 3px,transparent 4px),linear-gradient(175deg,#d9d8cf,#bfc0b8);
   border-top:12px solid var(--k);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 #fff;transition:opacity .25s,visibility .25s}
 .console.off{opacity:0;visibility:hidden;pointer-events:none}
@@ -887,11 +887,11 @@ function say_(msg, button, fn) {
 
 /* ---- journey ---- */
 function scrollFor(t) { return t * step; }
-function jump(t, smooth) { window.scrollTo({ top: scrollFor(t), behavior: smooth && !motion.matches ? 'smooth' : 'auto' }); wake(); }
+function jump(t, smooth) { leaveField(); window.scrollTo({ top: scrollFor(t), behavior: smooth && !motion.matches ? 'smooth' : 'auto' }); wake(); }
 function measure() {
   var w = document.documentElement.clientWidth, h = window.innerHeight;
   if (w === vw && Math.abs(h - vh) < 160) return false;
-  var t = vw ? window.scrollY / step : 0;
+  var t = held !== null ? held : vw ? window.scrollY / step : 0; // a focused field keeps its station through keyboard resizes
   vw = w; vh = h; step = Math.max(420, h * .85);
   $('track').style.height = (E.END * step + h) + 'px';
   if (t) window.scrollTo(0, scrollFor(t));
@@ -906,6 +906,7 @@ function stopAuto() { if (auto) { auto = null; text('auto', '開印'); } }
 function startAuto() {
   if (opened) return;
   if (auto) { stopAuto(); return; }
+  leaveField();
   var at = window.scrollY / step;
   auto = { next: at < .9 ? 1 : Math.min(6, Math.floor(at + .1) + 1), wait: 0 };
   text('auto', '停機'); say_(null); wake();
@@ -1179,11 +1180,86 @@ railBtns.forEach(function (b) { b.addEventListener('click', function () {
   if (n > 1 && needBonus()) n = 1;
   jump(n, true);
 }); });
-/* drag the machine with a mouse; touch already scrolls natively */
+/* ---- travel: one deliberate gesture moves at most one station; typing moves nothing ---- */
+var LAST_STATION = 4, GESTURE_MIN = 40, WHEEL_IDLE = 200;
+var held = null;                 // station of the focused field; the paper is pinned there
+var wheeling = null, wheelTimer = 0, swipe = null;
+function newGesture() { return { sum: 0, done: false, free: null }; }
+function fieldStation(el) {
+  var box = el && el.closest && el.closest('.console');
+  return box && el.tagName === 'INPUT' && el.type !== 'range' ? Number(box.getAttribute('data-st')) : null;
+}
+function leaveField() { if (fieldStation(document.activeElement) !== null) document.activeElement.blur(); }
+/* the browser scrolls the page by itself to reveal a field or make room for a keyboard: undo that */
+function pin() { if (held !== null && Math.abs(window.scrollY - scrollFor(held)) > 1) window.scrollTo(0, scrollFor(held)); }
+function canScroll(box, dir) { return (dir > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop) >= 1; }
+/* dy > 0 is forward. Returns false when the caller should let the page scroll continuously */
+function push(g, dy) {
+  if (g.done || !dy) return true;
+  /* past the last station the cut and fold stay a continuous scrub */
+  if (g.free === null) g.free = held === null && window.scrollY / step > LAST_STATION + (dy > 0 ? -.05 : .05);
+  if (g.free) {
+    if (dy > 0) return false;
+    window.scrollTo(0, Math.max(scrollFor(LAST_STATION), window.scrollY + dy)); // rewinding stops at K
+    return true;
+  }
+  g.sum += dy;
+  if (Math.abs(g.sum) >= GESTURE_MIN) {
+    var at = window.scrollY / step;
+    g.done = true;
+    jump(clamp(g.sum > 0 ? Math.floor(at + .05) + 1 : Math.ceil(at - .05) - 1, 0, E.END));
+  }
+  return true;
+}
+window.addEventListener('wheel', function (e) {
+  if (opened || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? vh : 1);
+  /* a gesture lasts until the wheel (including trackpad momentum) goes quiet */
+  clearTimeout(wheelTimer); wheelTimer = setTimeout(function () { wheeling = null; }, WHEEL_IDLE);
+  var box = e.target.closest && e.target.closest('.console');
+  if (box) { if (!canScroll(box, dy)) e.preventDefault(); return; } // a console only scrolls itself
+  wheeling = wheeling || newGesture();
+  if (push(wheeling, dy)) e.preventDefault();
+}, { passive: false });
+window.addEventListener('touchstart', function (e) {
+  var p = e.touches[0];
+  swipe = e.touches.length === 1 ? { x: p.clientX, y: p.clientY, box: e.target.closest && e.target.closest('.console'), g: newGesture() } : null;
+}, { passive: true });
+window.addEventListener('touchmove', function (e) {
+  if (opened || !swipe || e.touches.length !== 1) return;
+  var p = e.touches[0], dx = swipe.x - p.clientX, dy = swipe.y - p.clientY;
+  swipe.x = p.clientX; swipe.y = p.clientY;
+  if (Math.abs(dy) <= Math.abs(dx)) return; // sideways belongs to the drums, lever and rail
+  var eat = swipe.box ? !canScroll(swipe.box, dy) : push(swipe.g, dy);
+  if (eat && e.cancelable) e.preventDefault();
+}, { passive: false });
+window.addEventListener('keydown', function (e) {
+  var dir = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key], el = e.target;
+  if (!dir || opened || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || (e.key === ' ' && el.tagName === 'BUTTON')) return;
+  var box = el.closest && el.closest('.console');
+  if (box) { if (!canScroll(box, dir)) e.preventDefault(); return; }
+  e.preventDefault();
+  if (e.repeat) return;
+  var dy = dir * (e.key.indexOf('Arrow') === 0 ? 40 : vh * .85);
+  if (!push(newGesture(), dy)) window.scrollBy(0, dy);
+});
+document.addEventListener('focusin', function (e) {
+  var n = fieldStation(e.target);
+  if (n === null) return;
+  held = n; stopAuto(); ride = null; pin(); wake();
+});
+document.addEventListener('focusout', function () { held = null; });
+/* drag the machine with a mouse; touch goes through the swipe handlers above */
 var grab = null;
 function bindCanvas() {
-  canvas.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') return; grab = e.clientY; canvas.classList.add('drag'); if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', function (e) { if (grab === null) return; window.scrollBy(0, (grab - e.clientY) * 2.2); grab = e.clientY; });
+  canvas.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') return; grab = { y: e.clientY, g: newGesture() }; canvas.classList.add('drag'); if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', function (e) {
+    if (grab === null) return;
+    var dy = (grab.y - e.clientY) * 2.2;
+    grab.y = e.clientY;
+    if (!push(grab.g, dy)) window.scrollBy(0, dy);
+  });
   ['pointerup', 'pointercancel'].forEach(function (t) { canvas.addEventListener(t, function () { grab = null; canvas.classList.remove('drag'); }); });
 }
 /* a hand on the machine takes over from the motor and from any scripted run */
@@ -1195,7 +1271,7 @@ function bindCanvas() {
     if (ride && !opened && t !== 'keydown') ride = null;
   }, { passive: true });
 });
-window.addEventListener('scroll', wake, { passive: true });
+window.addEventListener('scroll', function () { pin(); wake(); }, { passive: true });
 window.addEventListener('resize', function () { measure(); wake(); });
 window.addEventListener('pointermove', function (e) {
   if (e.pointerType === 'touch') return;
