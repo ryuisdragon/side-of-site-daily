@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <title>CODEX 額度燃燒配速器 // NEUTOMNI</title>
+  <style>
+    :root {
+      --red: #E60012;
+      --red-dark: #B8000E;
+      --black: #0A0A0A;
+      --ink: #141414;
+      --white: #FFFFFF;
+      --paper: #F6F6F4;
+      --line: rgba(10, 10, 10, 0.14);
+      --line-strong: #0A0A0A;
+      --muted: #5C5C5C;
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+      --border-w: 2px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--paper);
+      color: var(--black);
+      font-family: var(--font-sans);
+      line-height: 1.4;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Architectural micro-grid backdrop */
+    body {
+      background-image:
+        linear-gradient(to right, rgba(10, 10, 10, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(10, 10, 10, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 12px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top Telemetry Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--black);
+      color: var(--white);
+      border: var(--border-w) solid var(--black);
+      padding: 10px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-shape {
+      width: 20px;
+      height: 20px;
+      background: conic-gradient(var(--red) 0deg 90deg, var(--white) 90deg 180deg, var(--red) 180deg 270deg, var(--white) 270deg 360deg);
+      border: 1.5px solid var(--white);
+      animation: brandMorph 4.8s ease-in-out infinite;
+    }
+
+    @keyframes brandMorph {
+      0%, 15% { border-radius: 0%; transform: rotate(0deg); }
+      45%, 65% { border-radius: 50%; transform: rotate(180deg); }
+      95%, 100% { border-radius: 0%; transform: rotate(360deg); }
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(0.92rem, 3.2vw, 1.05rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.64);
+      text-transform: uppercase;
+    }
+
+    .reset-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: clamp(0.68rem, 2.2vw, 0.76rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--red);
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: pulseBeacon 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    /* Main Responsive Grid */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Neutomni Panel Base */
+    .panel {
+      background: var(--white);
+      border: var(--border-w) solid var(--black);
+      position: relative;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      border-bottom: var(--border-w) solid var(--black);
+      background: var(--white);
+    }
+
+    .panel-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tag-index {
+      background: var(--black);
+      color: var(--white);
+      padding: 1px 5px;
+      font-size: 0.68rem;
+    }
+
+    .tag-index.red {
+      background: var(--red);
+    }
+
+    .panel-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Countdown Module */
+    .countdown-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .countdown-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .countdown-clock {
+      font-family: var(--font-mono);
+      font-size: clamp(1.95rem, 8.8vw, 2.85rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--black);
+    }
+
+    .countdown-clock .sep {
+      color: var(--red);
+      margin: 0 2px;
+    }
+
+    .countdown-note {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .countdown-note strong {
+      font-family: var(--font-mono);
+      color: var(--black);
+      font-size: 0.85rem;
+    }
+
+    .time-bar-wrap {
+      width: 100%;
+      height: 10px;
+      border: 1.5px solid var(--black);
+      background: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .time-bar-fill {
+      height: 100%;
+      width: 50%;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--black) 0px,
+        var(--black) 6px,
+        var(--red) 6px,
+        var(--red) 12px
+      );
+      transition: width 0.5s linear;
+    }
+
+    .countdown-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    /* Hero Kinetic Stage: Square Rolls into Circle Wheel */
+    .kinetic-stage {
+      background: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kinetic-readout {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 10px;
+      padding: 14px 14px 6px;
+    }
+
+    .rate-primary {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rate-num {
+      font-family: var(--font-mono);
+      font-size: clamp(2.4rem, 11vw, 3.6rem);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--black);
+      transition: color 0.2s ease;
+    }
+
+    .rate-num.is-red {
+      color: var(--red);
+    }
+
+    .rate-unit {
+      font-size: clamp(0.88rem, 3vw, 1.05rem);
+      font-weight: 800;
+      color: var(--black);
+      letter-spacing: 0.04em;
+    }
+
+    .morph-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .morph-label {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .morph-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border: 1.5px solid var(--black);
+      background: var(--white);
+      color: var(--black);
+      white-space: nowrap;
+    }
+
+    .morph-pill.hot {
+      background: var(--red);
+      border-color: var(--red);
+      color: var(--white);
+    }
+
+    .morph-pill.void {
+      background: var(--black);
+      border-color: var(--black);
+      color: var(--white);
+    }
+
+    .wheel-canvas-wrap {
+      width: 100%;
+      padding: 4px 10px 8px;
+    }
+
+    .wheel-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 640 / 186;
+      user-select: none;
+    }
+
+    /* Sub-metrics Strip */
+    .submetrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: var(--border-w) solid var(--black);
+    }
+
+    .submetric-cell {
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .submetric-cell + .submetric-cell {
+      border-left: 1.5px solid var(--black);
+    }
+
+    .submetric-k {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .submetric-v {
+      font-family: var(--font-mono);
+      font-size: clamp(0.88rem, 3.3vw, 1.08rem);
+      font-weight: 900;
+      color: var(--black);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .submetric-v.red {
+      color: var(--red);
+    }
+
+    /* Controls Panel */
+    .controls-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .control-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-divider {
+      height: 1.5px;
+      background: var(--line);
+      width: 100%;
+    }
+
+    .control-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .control-hint {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: clamp(1.35rem, 5.2vw, 1.7rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--black);
+      line-height: 1;
+    }
+
+    .control-val span {
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-left: 2px;
+      color: var(--muted);
+    }
+
+    /* Neutomni Custom Tactile Slider (Square-to-Circle Thumb) */
+    .slider-shell {
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      touch-action: none;
+    }
+
+    .slider-track-bg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      border: 2px solid var(--black);
+      background: var(--white);
+      pointer-events: none;
+    }
+
+    .slider-track-fill {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 10px;
+      background: var(--red);
+      border-top: 2px solid var(--black);
+      border-bottom: 2px solid var(--black);
+      border-left: 2px solid var(--black);
+      pointer-events: none;
+      width: var(--pct, 50%);
+    }
+
+    .neut-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 44px;
+      background: transparent;
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .neut-range:focus {
+      outline: none;
+    }
+
+    .neut-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      background: var(--black);
+      border: 3px solid var(--white);
+      box-shadow: 0 0 0 2px var(--black);
+      border-radius: var(--thumb-r, 0%);
+      transform: rotate(var(--thumb-rot, 0deg));
+      transition: border-radius 0.14s ease, background-color 0.14s ease;
+    }
+
+    .neut-range:active::-webkit-slider-thumb {
+      background: var(--red);
+      box-shadow: 0 0 0 2px var(--black);
+    }
+
+    .neut-range::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      background: var(--black);
+      border: 3px solid var(--white);
+      box-shadow: 0 0 0 2px var(--black);
+      border-radius: var(--thumb-r, 0%);
+      transform: rotate(var(--thumb-rot, 0deg));
+      transition: border-radius 0.14s ease, background-color 0.14s ease;
+    }
+
+    .neut-range:active::-moz-range-thumb {
+      background: var(--red);
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      border: 1.5px solid var(--black);
+      background: var(--white);
+      color: var(--black);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 8px 4px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-radius 0.16s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .preset-btn:hover {
+      background: var(--paper);
+    }
+
+    .preset-btn.active {
+      background: var(--black);
+      color: var(--white);
+      border-radius: 999px;
+    }
+
+    .preset-btn.accent.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: var(--white);
+    }
+
+    /* Checkpoints Strip */
+    .checkpoints-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checkpoint-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .cp-card {
+      border: 1.5px solid var(--black);
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: var(--white);
+      text-align: center;
+    }
+
+    .cp-card.final {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .cp-card.warn {
+      border-color: var(--red);
+    }
+
+    .cp-time {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.72;
+    }
+
+    .cp-val {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cp-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--line);
+      position: relative;
+    }
+
+    .cp-card.final .cp-bar {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .cp-bar-in {
+      height: 100%;
+      background: var(--red);
+    }
+
+    .cp-empty {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 8px 10px;
+      border: 1.5px dashed var(--black);
+      background: var(--paper);
+    }
+
+    /* Finale Liquidation Card (終局清倉判定卡) */
+    .finale-card {
+      border: 3px solid var(--black);
+      background: var(--white);
+      color: var(--black);
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* 4 Verdict Visual States strictly in Red / White / Black */
+    .finale-card[data-verdict="dry"] {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--black);
+    }
+
+    .finale-card[data-verdict="steady"] {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--black);
+    }
+
+    .finale-card[data-verdict="burn"] {
+      background: var(--red);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .finale-card[data-verdict="donate"] {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--red);
+    }
+
+    .finale-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 2px solid currentColor;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .finale-card[data-verdict="donate"] .finale-header {
+      border-bottom-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .finale-card[data-verdict="burn"] .finale-header {
+      border-bottom-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .finale-body {
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .verdict-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .verdict-stamp-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .verdict-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      opacity: 0.78;
+    }
+
+    .verdict-title {
+      font-size: clamp(2rem, 9.4vw, 2.9rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+    }
+
+    .finale-card[data-verdict="donate"] .verdict-title {
+      color: var(--red);
+    }
+
+    .verdict-emblem {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      display: grid;
+      place-items: center;
+    }
+
+    .verdict-desc {
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.5;
+      max-width: 44ch;
+    }
+
+    .finale-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 2px solid currentColor;
+    }
+
+    .finale-card[data-verdict="donate"] .finale-stats {
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .finale-card[data-verdict="burn"] .finale-stats {
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .f-stat {
+      padding: 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .f-stat + .f-stat {
+      border-left: 1.5px solid currentColor;
+    }
+
+    .finale-card[data-verdict="donate"] .f-stat + .f-stat {
+      border-left-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .finale-card[data-verdict="burn"] .f-stat + .f-stat {
+      border-left-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .f-stat-k {
+      font-size: 0.66rem;
+      font-weight: 700;
+      opacity: 0.78;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .f-stat-v {
+      font-family: var(--font-mono);
+      font-size: clamp(0.86rem, 3.2vw, 1.02rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Four-state Verdict Scale Indicator */
+    .verdict-scale {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .scale-step {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 5px 2px;
+      border: 1.5px solid currentColor;
+      opacity: 0.36;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scale-step.is-active {
+      opacity: 1;
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .finale-card[data-verdict="burn"] .scale-step.is-active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .finale-card[data-verdict="donate"] .scale-step.is-active {
+      background: var(--red);
+      color: var(--white);
+      border-color: var(--red);
+    }
+
+    .finale-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .finale-stamp-code {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      opacity: 0.72;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 2px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.97);
+    }
+
+    .finale-card[data-verdict="dry"] .copy-btn:hover,
+    .finale-card[data-verdict="steady"] .copy-btn:hover {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .finale-card[data-verdict="burn"] .copy-btn:hover {
+      background: var(--black);
+      border-color: var(--black);
+      color: var(--white);
+    }
+
+    .finale-card[data-verdict="donate"] .copy-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+      color: var(--white);
+    }
+
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 2px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    /* Desktop Layout */
+    @media (min-width: 860px) {
+      .app-shell {
+        padding: 20px 24px 44px;
+        gap: 16px;
+      }
+
+      .grid-main {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 16px;
+      }
+
+      .col-stack {
+        gap: 16px;
+      }
+
+      .kinetic-readout {
+        padding: 18px 18px 8px;
+      }
+
+      .controls-body {
+        padding: 18px;
+      }
+
+      .finale-body {
+        padding: 22px 20px 20px;
+      }
+    }
+
+    /* Ultra-small screen safeguards */
+    @media (max-width: 360px) {
+      .presets {
+        gap: 4px;
+      }
+      .preset-btn {
+        font-size: 0.7rem;
+        padding: 7px 2px;
+      }
+      .checkpoint-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .verdict-emblem {
+        width: 52px;
+        height: 52px;
+        flex-basis: 52px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brand-shape, .pulse-dot {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Telemetry Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <div class="brand-shape"></div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">CODEX 額度燃燒配速器</div>
+          <div class="brand-sub">DESIGN-NEUTOMNI // QUOTA PACER</div>
+        </div>
+      </div>
+      <div class="reset-pill" title="重置目標時間">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>12/27 08:00 重置</span>
+      </div>
+    </header>
+
+    <main class="grid-main">
+      <!-- Left Column: Kinetic Square-to-Circle Wheel + Sliders -->
+      <div class="col-stack">
+        <!-- Hero Kinetic Wheel Panel -->
+        <section class="panel kinetic-stage" aria-label="燃燒配速與方轉圓輪視覺儀表">
+          <div class="panel-head">
+            <div class="panel-tag">
+              <span class="tag-index red">01</span>
+              <span>方轉圓輪・燃燒配速儀</span>
+            </div>
+            <div class="panel-meta" id="kineticModeMeta">MORPH 0% // SQUARE</div>
+          </div>
+
+          <div class="kinetic-readout">
+            <div class="rate-primary">
+              <span class="rate-num" id="burnRateValue">0.0</span>
+              <span class="rate-unit" id="burnRateUnit">%/小時</span>
+            </div>
+            <div class="morph-badge">
+              <span class="morph-label">輪態轉化</span>
+              <span class="morph-pill" id="morphStatePill">方塊靜止</span>
+            </div>
+          </div>
+
+          <div class="wheel-canvas-wrap">
+            <svg class="wheel-svg" viewBox="0 0 640 186" role="img" aria-label="方塊滾動轉化為圓輪的動態燃燒配速儀">
+              <defs>
+                <!-- Blueprint minor grid -->
+                <pattern id="minorGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(10,10,10,0.06)" stroke-width="1" />
+                </pattern>
+                <!-- Danger diagonal hatch for >35%/hr zone -->
+                <pattern id="dangerHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="8" height="8" fill="#0A0A0A" />
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#E60012" stroke-width="3" />
+                </pattern>
+                <!-- Dynamic ClipPath for the morphing square-to-circle wheel -->
+                <clipPath id="wheelClip">
+                  <rect id="wheelClipRect" x="-34" y="-34" width="68" height="68" rx="0" ry="0" />
+                </clipPath>
+              </defs>
+
+              <!-- Grid surface -->
+              <rect x="8" y="8" width="624" height="170" fill="url(#minorGrid)" stroke="#0A0A0A" stroke-width="1.5" />
+
+              <!-- Zone Markers on Rail (Track X: 56 to 584, span 528px maps 0..44 %/hr => 12px per %/hr) -->
+              <!-- 0..12 %/hr: 56..200 (Steady) -->
+              <!-- 12..35 %/hr: 200..476 (Hard Burn) -->
+              <!-- 35..44 %/hr: 476..584 (Donate / Overflow) -->
+              <rect x="56" y="138" width="144" height="7" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.5" />
+              <rect x="200" y="138" width="276" height="7" fill="#E60012" stroke="#0A0A0A" stroke-width="1.5" />
+              <rect x="476" y="138" width="108" height="7" fill="url(#dangerHatch)" stroke="#0A0A0A" stroke-width="1.5" />
+
+              <!-- Calibrated ruler ticks -->
+              <g stroke="#0A0A0A" stroke-width="1.5">
+                <line x1="56" y1="138" x2="56" y2="154" />
+                <line x1="128" y1="138" x2="128" y2="149" />
+                <line x1="200" y1="138" x2="200" y2="154" />
+                <line x1="296" y1="138" x2="296" y2="149" />
+                <line x1="392" y1="138" x2="392" y2="149" />
+                <line x1="476" y1="138" x2="476" y2="154" />
+                <line x1="584" y1="138" x2="584" y2="154" />
+              </g>
+
+              <!-- Ruler labels -->
+              <g font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="#0A0A0A">
+                <text x="56" y="168" text-anchor="middle">0%</text>
+                <text x="128" y="168" text-anchor="middle" fill="#5C5C5C">穩倉</text>
+                <text x="200" y="168" text-anchor="middle">12%</text>
+                <text x="338" y="168" text-anchor="middle" fill="#E60012">硬燒警報區</text>
+                <text x="476" y="168" text-anchor="middle" fill="#E60012">35%</text>
+                <text x="530" y="168" text-anchor="middle">充公</text>
+              </g>
+
+              <!-- Threshold vertical hairlines -->
+              <line x1="200" y1="18" x2="200" y2="138" stroke="rgba(10,10,10,0.22)" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="476" y1="18" x2="476" y2="138" stroke="rgba(230,0,18,0.45)" stroke-width="1" stroke-dasharray="3 3" />
+
+              <!-- Chronophotographic Ghost Trail (Square rolling into Circle) -->
+              <g id="ghostTrail" fill="none"></g>
+
+              <!-- Active Baseline Contact Pointer -->
+              <g id="contactMarker" transform="translate(56, 138)">
+                <polygon points="0,0 -5,9 5,9" fill="#E60012" stroke="#0A0A0A" stroke-width="1.2" />
+              </g>
+
+              <!-- Rolling Square-to-Circle Hero Wheel -->
+              <g id="morphWheelPos" transform="translate(56, 104)">
+                <!-- Contact shadow on track -->
+                <ellipse id="wheelShadow" cx="0" cy="34" rx="28" ry="3.2" fill="rgba(10,10,10,0.18)" />
+                <g id="morphWheelRot" transform="rotate(0)">
+                  <!-- Clipped Bauhaus / Neutomni Wheel Interior -->
+                  <g clip-path="url(#wheelClip)">
+                    <rect x="-36" y="-36" width="72" height="72" fill="#FFFFFF" />
+                    <!-- Alternating Red & Black Quadrants -->
+                    <rect x="-36" y="-36" width="36" height="36" fill="#E60012" />
+                    <rect x="0" y="0" width="36" height="36" fill="#0A0A0A" />
+                    <!-- Precision Crosshair & Inner Ring -->
+                    <line x1="-36" y1="0" x2="36" y2="0" stroke="#0A0A0A" stroke-width="2" />
+                    <line x1="0" y1="-36" x2="0" y2="36" stroke="#0A0A0A" stroke-width="2" />
+                    <circle cx="0" cy="0" r="18" fill="none" stroke="#FFFFFF" stroke-width="2.2" />
+                    <circle cx="0" cy="0" r="10" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2.5" />
+                    <circle cx="0" cy="0" r="3.5" fill="#E60012" />
+                  </g>
+                  <!-- Outer Morphing Frame -->
+                  <rect id="wheelOutline" x="-34" y="-34" width="68" height="68" rx="0" ry="0" fill="none" stroke="#0A0A0A" stroke-width="3" />
+                </g>
+              </g>
+
+              <!-- Top-left & Top-right instrument stamps -->
+              <text x="20" y="26" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#5C5C5C">□ 0%/H 靜止方塊</text>
+              <text x="620" y="26" text-anchor="end" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="#E60012">○ 24%+/H 全速圓輪</text>
+            </svg>
+          </div>
+
+          <div class="submetrics">
+            <div class="submetric-cell">
+              <span class="submetric-k">每 30 分鐘配速</span>
+              <span class="submetric-v" id="per30mVal">0.0%</span>
+            </div>
+            <div class="submetric-cell">
+              <span class="submetric-k">每 15 分鐘配速</span>
+              <span class="submetric-v" id="per15mVal">0.0%</span>
+            </div>
+            <div class="submetric-cell">
+              <span class="submetric-k" id="finishLabel">08:00 前緩衝</span>
+              <span class="submetric-v" id="bufferVal">--</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dual Sliders Input Panel -->
+        <section class="panel" aria-label="配速參數控制">
+          <div class="panel-head">
+            <div class="panel-tag">
+              <span class="tag-index">02</span>
+              <span>剩餘額度與工時輸入</span>
+            </div>
+            <div class="panel-meta">拖曳滑桿即時重算</div>
+          </div>
+
+          <div class="controls-body">
+            <!-- Remaining Quota Slider -->
+            <div class="control-block">
+              <div class="control-top">
+                <div>
+                  <div class="control-label">剩餘額度百分比</div>
+                  <div class="control-hint">目標於 08:00 前歸零至 0%</div>
+                </div>
+                <div class="control-val"><output id="remOut">56</output><span>%</span></div>
+              </div>
+
+              <div class="slider-shell" id="remSliderWrap">
+                <div class="slider-track-bg"></div>
+                <div class="slider-track-fill" id="remFill"></div>
+                <input
+                  type="range"
+                  id="remSlider"
+                  class="neut-range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="56"
+                  aria-label="剩餘額度百分比"
+                />
+              </div>
+
+              <div class="presets" id="remPresets" role="group" aria-label="剩餘額度快速設定">
+                <button type="button" class="preset-btn" data-rem="0">0%</button>
+                <button type="button" class="preset-btn" data-rem="25">25%</button>
+                <button type="button" class="preset-btn" data-rem="50">50%</button>
+                <button type="button" class="preset-btn" data-rem="75">75%</button>
+                <button type="button" class="preset-btn accent" data-rem="100">100%</button>
+              </div>
+            </div>
+
+            <div class="control-divider"></div>
+
+            <!-- Hours Available Slider -->
+            <div class="control-block">
+              <div class="control-top">
+                <div>
+                  <div class="control-label">可用工作時數</div>
+                  <div class="control-hint" id="hoursCapHint">上限受 12/27 08:00 倒數約束</div>
+                </div>
+                <div class="control-val"><output id="hrsOut">6.0</output><span>小時</span></div>
+              </div>
+
+              <div class="slider-shell" id="hrsSliderWrap">
+                <div class="slider-track-bg"></div>
+                <div class="slider-track-fill" id="hrsFill"></div>
+                <input
+                  type="range"
+                  id="hrsSlider"
+                  class="neut-range"
+                  min="0"
+                  max="21.4"
+                  step="0.1"
+                  value="6.0"
+                  aria-label="可用工作時數"
+                />
+              </div>
+
+              <div class="presets" id="hrsPresets" role="group" aria-label="可用工時快速設定">
+                <button type="button" class="preset-btn" data-hrs="0">0h</button>
+                <button type="button" class="preset-btn" data-hrs="2">2h</button>
+                <button type="button" class="preset-btn" data-hrs="4">4h</button>
+                <button type="button" class="preset-btn" data-hrs="8">8h</button>
+                <button type="button" class="preset-btn accent" data-hrs="max">滿時段</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Countdown + Finale Liquidation Card + Checkpoints -->
+      <div class="col-stack">
+        <!-- Countdown to 2026-12-27 08:00 -->
+        <section class="panel" aria-label="重置倒數計時">
+          <div class="panel-head">
+            <div class="panel-tag">
+              <span class="tag-index">03</span>
+              <span>重置倒數計時</span>
+            </div>
+            <div class="panel-meta">2026-12-27 08:00 (UTC+8)</div>
+          </div>
+
+          <div class="countdown-body">
+            <div class="countdown-row">
+              <div class="countdown-clock" id="countdownClock" aria-live="off">
+                <span id="cdH">00</span><span class="sep">:</span><span id="cdM">00</span><span class="sep">:</span><span id="cdS">00</span>
+              </div>
+              <div class="countdown-note">
+                <span id="countdownStatus">距離重置尚餘</span>
+                <strong id="hoursLeftBadge">-- 小時</strong>
+              </div>
+            </div>
+            <div class="time-bar-wrap" aria-hidden="true">
+              <div class="time-bar-fill" id="timeBarFill"></div>
+            </div>
+            <div class="countdown-foot">
+              <span id="nowClockText">現在 --:--</span>
+              <span>DEADLINE // 2026-12-27 08:00</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Finale Liquidation Card (終局清倉判定卡) -->
+        <section class="finale-card" id="finaleCard" data-verdict="steady" aria-live="polite" aria-label="終局清倉判定卡">
+          <div class="finale-header">
+            <span>FINALE LIQUIDATION CARD // 終局清倉判定</span>
+            <span id="verdictCode">CODE-02</span>
+          </div>
+
+          <div class="finale-body">
+            <div class="verdict-hero">
+              <div class="verdict-stamp-wrap">
+                <span class="verdict-kicker" id="verdictKicker">PACE VERDICT</span>
+                <h1 class="verdict-title" id="verdictTitle">穩穩清倉</h1>
+              </div>
+              <div class="verdict-emblem" id="verdictEmblem" aria-hidden="true"></div>
+            </div>
+
+            <p class="verdict-desc" id="verdictDesc">
+              節奏從容可控，照表推進即可在 08:00 重置前完美歸零。
+            </p>
+
+            <div class="finale-stats">
+              <div class="f-stat">
+                <span class="f-stat-k" id="fStat1K">目標配速</span>
+                <span class="f-stat-v" id="fStat1V">9.3%/時</span>
+              </div>
+              <div class="f-stat">
+                <span class="f-stat-k" id="fStat2K">投入工時</span>
+                <span class="f-stat-v" id="fStat2V">6.0 小時</span>
+              </div>
+              <div class="f-stat">
+                <span class="f-stat-k" id="fStat3K">預計充公</span>
+                <span class="f-stat-v" id="fStat3V">0%</span>
+              </div>
+            </div>
+
+            <div class="verdict-scale" aria-label="四階判定刻度">
+              <div class="scale-step" data-step="dry">已燒乾</div>
+              <div class="scale-step is-active" data-step="steady">穩穩清倉</div>
+              <div class="scale-step" data-step="burn">今晚硬燒警報</div>
+              <div class="scale-step" data-step="donate">送給系統</div>
+            </div>
+
+            <div class="finale-actions">
+              <span class="finale-stamp-code" id="stampSignature">NEUTOMNI // 2026-12-27 08:00</span>
+              <button type="button" class="copy-btn" id="copyReportBtn">
+                <span id="copyBtnText">複製清倉戰報</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Checkpoints Schedule -->
+        <section class="panel" aria-label="清倉進度檢查點">
+          <div class="panel-head">
+            <div class="panel-tag">
+              <span class="tag-index">04</span>
+              <span>清倉節點刻度</span>
+            </div>
+            <div class="panel-meta" id="checkpointMeta">線性歸零參考</div>
+          </div>
+          <div class="checkpoints-body" id="checkpointsBody"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer-meta">
+      <span>CODEX QUOTA BURN PACER // 單檔離線工具</span>
+      <span>判定門檻：0% 已燒乾 · ≤12%/時 穩穩清倉 · 12–35%/時 今晚硬燒警報 · &gt;35%/時或 0h 送給系統</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Target Reset: 2026-12-27 08:00:00 +08:00
+      const RESET_TS = new Date('2026-12-27T08:00:00+08:00').getTime();
+      const DAY_WINDOW_MS = 24 * 3600 * 1000;
+      const STEADY_MAX = 12;   // <= 12%/hr => 穩穩清倉
+      const BURN_MAX = 35;     // 12..35%/hr => 今晚硬燒警報; >35%/hr => 送給系統
+
+      // DOM References
+      const els = {
+        cdH: document.getElementById('cdH'),
+        cdM: document.getElementById('cdM'),
+        cdS: document.getElementById('cdS'),
+        countdownStatus: document.getElementById('countdownStatus'),
+        hoursLeftBadge: document.getElementById('hoursLeftBadge'),
+        timeBarFill: document.getElementById('timeBarFill'),
+        nowClockText: document.getElementById('nowClockText'),
+
+        remSlider: document.getElementById('remSlider'),
+        hrsSlider: document.getElementById('hrsSlider'),
+        remOut: document.getElementById('remOut'),
+        hrsOut: document.getElementById('hrsOut'),
+        remFill: document.getElementById('remFill'),
+        hrsFill: document.getElementById('hrsFill'),
+        hoursCapHint: document.getElementById('hoursCapHint'),
+        remPresets: document.getElementById('remPresets'),
+        hrsPresets: document.getElementById('hrsPresets'),
+
+        burnRateValue: document.getElementById('burnRateValue'),
+        burnRateUnit: document.getElementById('burnRateUnit'),
+        morphStatePill: document.getElementById('morphStatePill'),
+        kineticModeMeta: document.getElementById('kineticModeMeta'),
+        per30mVal: document.getElementById('per30mVal'),
+        per15mVal: document.getElementById('per15mVal'),
+        finishLabel: document.getElementById('finishLabel'),
+        bufferVal: document.getElementById('bufferVal'),
+
+        wheelClipRect: document.getElementById('wheelClipRect'),
+        wheelOutline: document.getElementById('wheelOutline'),
+        morphWheelPos: document.getElementById('morphWheelPos'),
+        morphWheelRot: document.getElementById('morphWheelRot'),
+        wheelShadow: document.getElementById('wheelShadow'),
+        contactMarker: document.getElementById('contactMarker'),
+        ghostTrail: document.getElementById('ghostTrail'),
+
+        finaleCard: document.getElementById('finaleCard'),
+        verdictCode: document.getElementById('verdictCode'),
+        verdictKicker: document.getElementById('verdictKicker'),
+        verdictTitle: document.getElementById('verdictTitle'),
+        verdictDesc: document.getElementById('verdictDesc'),
+        verdictEmblem: document.getElementById('verdictEmblem'),
+        fStat1K: document.getElementById('fStat1K'),
+        fStat1V: document.getElementById('fStat1V'),
+        fStat2K: document.getElementById('fStat2K'),
+        fStat2V: document.getElementById('fStat2V'),
+        fStat3K: document.getElementById('fStat3K'),
+        fStat3V: document.getElementById('fStat3V'),
+        stampSignature: document.getElementById('stampSignature'),
+        copyReportBtn: document.getElementById('copyReportBtn'),
+        copyBtnText: document.getElementById('copyBtnText'),
+
+        checkpointsBody: document.getElementById('checkpointsBody'),
+        checkpointMeta: document.getElementById('checkpointMeta')
+      };
+
+      const scaleSteps = Array.from(document.querySelectorAll('.scale-step'));
+
+      // App State
+      const state = {
+        remaining: 56,
+        hours: 6.0,
+        maxHours: 21.4,
+        realHoursLeft: 21.4,
+        expired: false,
+        burnRate: 9.33,
+        verdict: 'steady',
+        overflowPct: 0,
+        lastReportText: ''
+      };
+
+      // Animation Physics State (Square Rolls into Circle Wheel)
+      const anim = {
+        currentX: 56,
+        targetX: 168,
+        currentMorph: 0,
+        targetMorph: 0.38,
+        angleDeg: 0,
+        angularVel: 35, // deg/sec
+        lastTs: performance.now(),
+        reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      };
+
+      const TRACK_MIN_X = 56;
+      const TRACK_MAX_X = 584;
+      const WHEEL_R = 34;
+      const RAIL_Y = 138;
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function pad2(n) {
+        return String(Math.floor(n)).padStart(2, '0');
+      }
+
+      function formatTaipeiClock(ms) {
+        try {
+          return new Intl.DateTimeFormat('zh-Hant', {
+            timeZone: 'Asia/Taipei',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).format(new Date(ms));
+        } catch (e) {
+          const d = new Date(ms + 8 * 3600000);
+          return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+        }
+      }
+
+      function formatTaipeiDateTime(ms) {
+        try {
+          return new Intl.DateTimeFormat('zh-Hant', {
+            timeZone: 'Asia/Taipei',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).format(new Date(ms));
+        } catch (e) {
+          const d = new Date(ms + 8 * 3600000);
+          return pad2(d.getUTCMonth() + 1) + '/' + pad2(d.getUTCDate()) + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+        }
+      }
+
+      function updateSliderVisual(slider, fillEl) {
+        const min = parseFloat(slider.min) || 0;
+        const max = parseFloat(slider.max) || 100;
+        const val = parseFloat(slider.value) || 0;
+        const ratio = max > min ? clamp((val - min) / (max - min), 0, 1) : 0;
+        const pct = (ratio * 100).toFixed(2) + '%';
+        fillEl.style.width = pct;
+        // Morph slider thumb from crisp Square (0%) to Circle (50%) with roll rotation
+        slider.style.setProperty('--thumb-r', (ratio * 50).toFixed(1) + '%');
+        slider.style.setProperty('--thumb-rot', (ratio * 180).toFixed(0) + 'deg');
+      }
+
+      function getVerdictEmblemSVG(verdict) {
+        if (verdict === 'dry') {
+          // Locked sharp square with zero core
+          return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="6" y="6" width="52" height="52" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3.5"/><rect x="18" y="18" width="28" height="28" fill="#0A0A0A"/><rect x="27" y="27" width="10" height="10" fill="#E60012"/></svg>';
+        }
+        if (verdict === 'steady') {
+          // Squircle rolling balance emblem
+          return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3.5"/><path d="M32 6 A26 26 0 0 1 58 32 L32 32 Z" fill="#E60012"/><path d="M32 58 A26 26 0 0 1 6 32 L32 32 Z" fill="#0A0A0A"/><circle cx="32" cy="32" r="9" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="3"/></svg>';
+        }
+        if (verdict === 'burn') {
+          // High-RPM crimson/white/black circle wheel
+          return '<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="27" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="3"/><path d="M32 5 A27 27 0 0 1 59 32 L32 32 Z" fill="#FFFFFF"/><path d="M32 59 A27 27 0 0 1 5 32 L32 32 Z" fill="#FFFFFF"/><circle cx="32" cy="32" r="10" fill="#E60012" stroke="#0A0A0A" stroke-width="3"/><circle cx="32" cy="32" r="3" fill="#FFFFFF"/></svg>';
+        }
+        // Donate: Fractured black/red X square
+        return '<svg viewBox="0 0 64 64" width="64" height="64"><rect x="6" y="6" width="52" height="52" fill="#0A0A0A" stroke="#E60012" stroke-width="3.5"/><line x1="16" y1="16" x2="48" y2="48" stroke="#E60012" stroke-width="5"/><line x1="48" y1="16" x2="16" y2="48" stroke="#FFFFFF" stroke-width="3"/></svg>';
+      }
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diffMs = Math.max(0, RESET_TS - now);
+        state.expired = diffMs <= 0;
+        state.realHoursLeft = diffMs / 3600000;
+
+        const totalSec = Math.floor(diffMs / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+
+        els.cdH.textContent = pad2(h);
+        els.cdM.textContent = pad2(m);
+        els.cdS.textContent = pad2(s);
+        els.nowClockText.textContent = '現在 ' + formatTaipeiDateTime(now) + ' (UTC+8)';
+
+        if (state.expired) {
+          els.countdownStatus.textContent = '已抵達重置線';
+          els.hoursLeftBadge.textContent = '0.0 小時';
+          els.timeBarFill.style.width = '100%';
+          state.maxHours = 24;
+          els.hoursCapHint.textContent = '已過 12/27 08:00 重置點（未耗額度已歸系統）';
+        } else {
+          els.countdownStatus.textContent = '距離明日 08:00 尚餘';
+          els.hoursLeftBadge.textContent = state.realHoursLeft.toFixed(1) + ' 小時';
+          const elapsedRatio = clamp(1 - diffMs / DAY_WINDOW_MS, 0.04, 1);
+          els.timeBarFill.style.width = (elapsedRatio * 100).toFixed(1) + '%';
+
+          const newMax = Math.max(0.5, Math.floor(state.realHoursLeft * 10) / 10);
+          state.maxHours = newMax;
+          els.hrsSlider.max = newMax.toFixed(1);
+          els.hoursCapHint.textContent = '上限 ' + newMax.toFixed(1) + ' 小時（自動對齊 08:00 重置）';
+
+          if (state.hours > newMax) {
+            state.hours = newMax;
+            els.hrsSlider.value = newMax.toFixed(1);
+          }
+        }
+      }
+
+      function renderCheckpoints(nowMs) {
+        const rem = state.remaining;
+        const hrs = state.hours;
+
+        if (rem <= 0) {
+          els.checkpointMeta.textContent = '已完成歸零';
+          els.checkpointsBody.innerHTML = '<div class="cp-empty">剩餘額度已為 0%，無須再安排燃燒節點。</div>';
+          return;
+        }
+
+        if (state.expired) {
+          els.checkpointMeta.textContent = '已過重置時限';
+          els.checkpointsBody.innerHTML = '<div class="cp-empty">2026-12-27 08:00 重置線已過，無法再於本期內安排清倉節點。</div>';
+          return;
+        }
+
+        if (hrs <= 0) {
+          els.checkpointMeta.textContent = '無可用工時';
+          els.checkpointsBody.innerHTML = '<div class="cp-empty">目前可用工時為 0 小時，剩餘 ' + rem + '% 額度將直接送給系統。</div>';
+          return;
+        }
+
+        const effectiveHrs = Math.min(hrs, state.realHoursLeft);
+        const startMs = nowMs;
+        const endMs = startMs + effectiveHrs * 3600000;
+        const isWarn = state.verdict === 'burn' || state.verdict === 'donate';
+
+        els.checkpointMeta.textContent = '預計 ' + formatTaipeiClock(endMs) + ' 觸底';
+
+        const steps = [0.25, 0.5, 0.75, 1.0];
+        const html = '<div class="checkpoint-grid">' + steps.map(function (frac, idx) {
+          const tMs = startMs + effectiveHrs * frac * 3600000;
+          const targetRem = idx === steps.length - 1
+            ? (state.verdict === 'donate' ? state.overflowPct : 0)
+            : Math.max(0, Math.round(rem - (state.verdict === 'donate' ? Math.min(rem, effectiveHrs * BURN_MAX) : rem) * frac));
+          const isFinal = idx === steps.length - 1;
+          const cls = 'cp-card' + (isFinal ? ' final' : (isWarn ? ' warn' : ''));
+          return (
+            '<div class="' + cls + '">' +
+              '<span class="cp-time">' + formatTaipeiClock(tMs) + '</span>' +
+              '<span class="cp-val">' + targetRem + '%</span>' +
+              '<div class="cp-bar"><div class="cp-bar-in" style="width:' + clamp(targetRem, 0, 100) + '%"></div></div>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+
+        els.checkpointsBody.innerHTML = html;
+      }
+
+      function updatePresetHighlights() {
+        const remBtns = els.remPresets.querySelectorAll('.preset-btn');
+        remBtns.forEach(function (btn) {
+          const v = Number(btn.getAttribute('data-rem'));
+          btn.classList.toggle('active', v === state.remaining);
+        });
+
+        const hrsBtns = els.hrsPresets.querySelectorAll('.preset-btn');
+        hrsBtns.forEach(function (btn) {
+          const raw = btn.getAttribute('data-hrs');
+          if (raw === 'max') {
+            btn.classList.toggle('active', Math.abs(state.hours - state.maxHours) < 0.06);
+          } else {
+            const v = Number(raw);
+            btn.disabled = !state.expired && v > state.maxHours + 0.05;
+            btn.style.opacity = btn.disabled ? '0.32' : '1';
+            btn.classList.toggle('active', Math.abs(state.hours - v) < 0.06);
+          }
+        });
+      }
+
+      function computeAndRender() {
+        const rem = state.remaining;
+        const hrs = state.hours;
+        const nowMs = Date.now();
+
+        els.remOut.textContent = String(rem);
+        els.hrsOut.textContent = hrs.toFixed(1);
+        updateSliderVisual(els.remSlider, els.remFill);
+        updateSliderVisual(els.hrsSlider, els.hrsFill);
+        updatePresetHighlights();
+
+        // Calculate burn rate & verdict
+        let burnRate = 0;
+        let verdict = 'steady';
+        let overflowPct = 0;
+
+        if (rem <= 0) {
+          burnRate = 0;
+          verdict = 'dry';
+          overflowPct = 0;
+        } else if (state.expired || hrs <= 0) {
+          burnRate = Infinity;
+          verdict = 'donate';
+          overflowPct = rem;
+        } else {
+          burnRate = rem / hrs;
+          if (burnRate <= STEADY_MAX) {
+            verdict = 'steady';
+            overflowPct = 0;
+          } else if (burnRate <= BURN_MAX) {
+            verdict = 'burn';
+            overflowPct = 0;
+          } else {
+            verdict = 'donate';
+            overflowPct = Math.max(1, Math.round(rem - hrs * BURN_MAX));
+          }
+        }
+
+        state.burnRate = burnRate;
+        state.verdict = verdict;
+        state.overflowPct = overflowPct;
+
+        // Kinetic Hero Readout
+        const isInf = !isFinite(burnRate);
+        els.burnRateValue.textContent = isInf ? '∞' : burnRate.toFixed(1);
+        els.burnRateUnit.textContent = isInf ? '無法歸零' : '%/小時';
+        els.burnRateValue.classList.toggle('is-red', verdict === 'burn' || verdict === 'donate');
+
+        // Submetrics
+        els.per30mVal.textContent = isInf ? '--' : (burnRate / 2).toFixed(1) + '%';
+        els.per15mVal.textContent = isInf ? '--' : (burnRate / 4).toFixed(1) + '%';
+        els.per30mVal.classList.toggle('red', verdict === 'burn' || verdict === 'donate');
+        els.per15mVal.classList.toggle('red', verdict === 'burn' || verdict === 'donate');
+
+        if (state.expired) {
+          els.finishLabel.textContent = '重置狀態';
+          els.bufferVal.textContent = '已重置';
+          els.bufferVal.classList.add('red');
+        } else if (rem <= 0) {
+          els.finishLabel.textContent = '清倉餘裕';
+          els.bufferVal.textContent = '+' + state.realHoursLeft.toFixed(1) + 'h';
+          els.bufferVal.classList.remove('red');
+        } else if (hrs <= 0) {
+          els.finishLabel.textContent = '預計充公';
+          els.bufferVal.textContent = rem + '%';
+          els.bufferVal.classList.add('red');
+        } else {
+          const bufferH = Math.max(0, state.realHoursLeft - hrs);
+          els.finishLabel.textContent = '08:00 前緩衝';
+          els.bufferVal.textContent = '+' + bufferH.toFixed(1) + 'h';
+          els.bufferVal.classList.toggle('red', bufferH < 1);
+        }
+
+        // Map burnRate to Square-to-Circle Wheel physics targets
+        const clampedRateForTrack = isInf ? 44 : clamp(burnRate, 0, 44);
+        anim.targetX = TRACK_MIN_X + (clampedRateForTrack / 44) * (TRACK_MAX_X - TRACK_MIN_X);
+        // Morph: 0 at 0%/hr (pure sharp square), smoothly rounds into 1.0 at >=24%/hr (full circle wheel)
+        anim.targetMorph = rem <= 0 ? 0 : (isInf ? 0.12 : clamp(burnRate / 24, 0, 1));
+        // Continuous spin speed proportional to burn rate
+        anim.angularVel = rem <= 0 ? 0 : (isInf ? 420 : clamp(burnRate * 11.5, 16, 460));
+
+        // Morph pill state
+        const morphPct = Math.round(anim.targetMorph * 100);
+        els.morphStatePill.classList.remove('hot', 'void');
+        if (verdict === 'dry') {
+          els.morphStatePill.textContent = '方塊鎖定';
+          els.kineticModeMeta.textContent = 'MORPH 0% // SQUARE LOCK';
+        } else if (verdict === 'steady') {
+          els.morphStatePill.textContent = morphPct < 35 ? '方輪起步' : '圓角滾進';
+          els.kineticModeMeta.textContent = 'MORPH ' + morphPct + '% // ROLLING';
+        } else if (verdict === 'burn') {
+          els.morphStatePill.textContent = '全速圓輪';
+          els.morphStatePill.classList.add('hot');
+          els.kineticModeMeta.textContent = 'MORPH ' + morphPct + '% // OVERDRIVE WHEEL';
+        } else {
+          els.morphStatePill.textContent = '超限失速';
+          els.morphStatePill.classList.add('void');
+          els.kineticModeMeta.textContent = 'OVERFLOW // SYSTEM DONATION';
+        }
+
+        // Finale Liquidation Card
+        els.finaleCard.setAttribute('data-verdict', verdict);
+        els.verdictEmblem.innerHTML = getVerdictEmblemSVG(verdict);
+
+        scaleSteps.forEach(function (step) {
+          step.classList.toggle('is-active', step.getAttribute('data-step') === verdict);
+        });
+
+        let titleText = '';
+        let descText = '';
+        let codeText = '';
+        let kickerText = '';
+
+        if (verdict === 'dry') {
+          titleText = '已燒乾';
+          codeText = 'CODE-00 // ZEROED';
+          kickerText = 'LIQUIDATION COMPLETE';
+          descText = '本期額度已徹底歸零，一滴都沒留給明日 08:00 重置，可以安心收工。';
+          els.fStat1K.textContent = '目前剩餘';
+          els.fStat1V.textContent = '0%';
+          els.fStat2K.textContent = '尚餘緩衝';
+          els.fStat2V.textContent = state.realHoursLeft.toFixed(1) + ' 小時';
+          els.fStat3K.textContent = '浪費額度';
+          els.fStat3V.textContent = '0%';
+        } else if (verdict === 'steady') {
+          titleText = '穩穩清倉';
+          codeText = 'CODE-01 // STEADY';
+          kickerText = 'OPTIMAL BURN PACE';
+          descText = '每小時僅需推進 ' + burnRate.toFixed(1) + '%，節奏從容可控，照表執行就能在 12/27 08:00 前漂亮清零。';
+          els.fStat1K.textContent = '目標配速';
+          els.fStat1V.textContent = burnRate.toFixed(1) + '%/時';
+          els.fStat2K.textContent = '投入工時';
+          els.fStat2V.textContent = hrs.toFixed(1) + ' 小時';
+          els.fStat3K.textContent = '預計充公';
+          els.fStat3V.textContent = '0%';
+        } else if (verdict === 'burn') {
+          titleText = '今晚硬燒警報';
+          codeText = 'CODE-02 // RED ALERT';
+          kickerText = 'HIGH-RPM BURN REQUIRED';
+          descText = '配速拉高至每小時 ' + burnRate.toFixed(1) + '%（每半小時 ' + (burnRate / 2).toFixed(1) + '%），今晚必須開大任務連續重度燃燒才燒得完！';
+          els.fStat1K.textContent = '高壓配速';
+          els.fStat1V.textContent = burnRate.toFixed(1) + '%/時';
+          els.fStat2K.textContent = '連續作戰';
+          els.fStat2V.textContent = hrs.toFixed(1) + ' 小時';
+          els.fStat3K.textContent = '預計充公';
+          els.fStat3V.textContent = '0%';
+        } else {
+          titleText = '送給系統';
+          codeText = 'CODE-03 // OVERFLOW';
+          kickerText = 'QUOTA SURRENDERED';
+          if (state.expired) {
+            descText = '已過 2026-12-27 08:00 重置門檻，未燃燒完的 ' + rem + '% 額度已原封不動回歸系統。';
+          } else if (hrs <= 0) {
+            descText = '可用工時為 0 小時，剩餘 ' + rem + '% 額度在明日 08:00 重置時將全數充公。';
+          } else {
+            descText = '需求配速飆破 ' + burnRate.toFixed(1) + '%/時，超越實際極限（35%/時）；即使滿載狂燒，仍估計有約 ' + overflowPct + '% 被迫捐給系統。';
+          }
+          els.fStat1K.textContent = '需求配速';
+          els.fStat1V.textContent = isInf ? '∞' : burnRate.toFixed(1) + '%/時';
+          els.fStat2K.textContent = '剩餘額度';
+          els.fStat2V.textContent = rem + '%';
+          els.fStat3K.textContent = '預估充公';
+          els.fStat3V.textContent = '~' + overflowPct + '%';
+        }
+
+        els.verdictTitle.textContent = titleText;
+        els.verdictCode.textContent = codeText;
+        els.verdictKicker.textContent = kickerText;
+        els.verdictDesc.textContent = descText;
+        els.stampSignature.textContent = 'NEUTOMNI // ' + titleText + ' · 12/27 08:00';
+
+        state.lastReportText =
+          '【Codex 額度燃燒配速戰報】\n' +
+          '終局判定：' + titleText + '\n' +
+          '剩餘額度：' + rem + '%\n' +
+          '可用工時：' + hrs.toFixed(1) + ' 小時（重置前尚餘 ' + state.realHoursLeft.toFixed(1) + ' 小時）\n' +
+          '目標配速：' + (isInf ? '無法歸零' : burnRate.toFixed(1) + '%/小時') + '\n' +
+          '重置時間：2026-12-27 08:00 (UTC+8)';
+
+        renderCheckpoints(nowMs);
+      }
+
+      // Render Chronophotographic Square-to-Circle Ghost Trail
+      function renderGhostTrail(curX, curMorph) {
+        const dist = curX - TRACK_MIN_X;
+        if (dist < 26) {
+          els.ghostTrail.innerHTML = '';
+          return;
+        }
+        const count = 4;
+        let out = '';
+        for (let i = 0; i < count; i++) {
+          const frac = i / count; // 0, 0.25, 0.5, 0.75
+          const gx = TRACK_MIN_X + dist * frac;
+          const gm = curMorph * frac;
+          const grx = (gm * WHEEL_R).toFixed(1);
+          const gRot = (frac * 90).toFixed(1);
+          const gy = RAIL_Y - WHEEL_R;
+          const alpha = (0.08 + frac * 0.14).toFixed(2);
+          const strokeCol = gm > 0.5 ? 'rgba(230,0,18,' + alpha + ')' : 'rgba(10,10,10,' + alpha + ')';
+          out += '<rect x="' + (gx - WHEEL_R).toFixed(1) + '" y="' + (gy - WHEEL_R).toFixed(1) +
+            '" width="' + (WHEEL_R * 2) + '" height="' + (WHEEL_R * 2) +
+            '" rx="' + grx + '" ry="' + grx +
+            '" stroke="' + strokeCol + '" stroke-width="1.5" stroke-dasharray="4 3"' +
+            ' transform="rotate(' + gRot + ' ' + gx.toFixed(1) + ' ' + gy.toFixed(1) + ')" />';
+        }
+        els.ghostTrail.innerHTML = out;
+      }
+
+      // 60fps Kinetic Loop: Physically rolls the square along the track as it morphs into a spinning circle wheel
+      function animateWheel(nowTs) {
+        const dt = Math.min(0.05, Math.max(0.001, (nowTs - anim.lastTs) / 1000));
+        anim.lastTs = nowTs;
+
+        const prevX = anim.currentX;
+        const lerpRate = anim.reducedMotion ? 1 : 1 - Math.exp(-10 * dt);
+        anim.currentX += (anim.targetX - anim.currentX) * lerpRate;
+        anim.currentMorph += (anim.targetMorph - anim.currentMorph) * lerpRate;
+
+        // Pure rolling rotation from horizontal displacement (Δx / R in degrees)
+        const dx = anim.currentX - prevX;
+        const rollDegFromDx = (dx / WHEEL_R) * (180 / Math.PI);
+
+        // Continuous rotational velocity when active
+        const continuousDeg = anim.reducedMotion ? 0 : anim.angularVel * dt;
+
+        if (state.remaining <= 0 && Math.abs(dx) < 0.05) {
+          // Gently settle square flat onto the rail at 0° mod 90°
+          const nearestRightAngle = Math.round(anim.angleDeg / 90) * 90;
+          anim.angleDeg += (nearestRightAngle - anim.angleDeg) * (1 - Math.exp(-10 * dt));
+        } else {
+          anim.angleDeg = (anim.angleDeg + rollDegFromDx + continuousDeg) % 36000;
+        }
+
+        // Authentic geometric square-corner bounce that vanishes cleanly as square morphs into circle!
+        const rad = (anim.angleDeg * Math.PI) / 180;
+        const cornerLift = (1 - anim.currentMorph) * WHEEL_R * (Math.SQRT2 - 1) * Math.abs(Math.sin(2 * rad));
+        const cy = RAIL_Y - WHEEL_R - cornerLift;
+        const rx = clamp(anim.currentMorph * WHEEL_R, 0, WHEEL_R);
+
+        els.wheelClipRect.setAttribute('rx', rx.toFixed(2));
+        els.wheelClipRect.setAttribute('ry', rx.toFixed(2));
+        els.wheelOutline.setAttribute('rx', rx.toFixed(2));
+        els.wheelOutline.setAttribute('ry', rx.toFixed(2));
+        els.morphWheelPos.setAttribute('transform', 'translate(' + anim.currentX.toFixed(2) + ', ' + cy.toFixed(2) + ')');
+        els.morphWheelRot.setAttribute('transform', 'rotate(' + anim.angleDeg.toFixed(2) + ')');
+        els.wheelShadow.setAttribute('cy', (WHEEL_R + cornerLift).toFixed(2));
+        els.wheelShadow.setAttribute('rx', (28 - cornerLift * 0.45).toFixed(1));
+        els.contactMarker.setAttribute('transform', 'translate(' + anim.currentX.toFixed(2) + ', ' + RAIL_Y + ')');
+
+        renderGhostTrail(anim.currentX, anim.currentMorph);
+
+        requestAnimationFrame(animateWheel);
+      }
+
+      // Event Listeners
+      els.remSlider.addEventListener('input', function () {
+        state.remaining = parseInt(this.value, 10) || 0;
+        computeAndRender();
+      });
+
+      els.hrsSlider.addEventListener('input', function () {
+        state.hours = parseFloat(this.value) || 0;
+        computeAndRender();
+      });
+
+      els.remPresets.addEventListener('click', function (e) {
+        const btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        const val = parseInt(btn.getAttribute('data-rem'), 10);
+        if (isNaN(val)) return;
+        state.remaining = val;
+        els.remSlider.value = String(val);
+        computeAndRender();
+      });
+
+      els.hrsPresets.addEventListener('click', function (e) {
+        const btn = e.target.closest('.preset-btn');
+        if (!btn || btn.disabled) return;
+        const raw = btn.getAttribute('data-hrs');
+        const val = raw === 'max' ? state.maxHours : clamp(parseFloat(raw), 0, state.maxHours);
+        state.hours = Number(val.toFixed(1));
+        els.hrsSlider.value = state.hours.toFixed(1);
+        computeAndRender();
+      });
+
+      els.copyReportBtn.addEventListener('click', function () {
+        const text = state.lastReportText;
+        function flashCopied() {
+          els.copyBtnText.textContent = '已複製戰報 ✓';
+          clearTimeout(els.copyReportBtn._t);
+          els.copyReportBtn._t = setTimeout(function () {
+            els.copyBtnText.textContent = '複製清倉戰報';
+          }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(flashCopied).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          flashCopied();
+        }
+      });
+
+      // Boot sequence
+      updateCountdown();
+      // Clamp default hours cleanly against real remaining hours on load
+      state.hours = Math.min(6.0, state.maxHours);
+      els.hrsSlider.value = state.hours.toFixed(1);
+      els.remSlider.value = String(state.remaining);
+      computeAndRender();
+
+      // Snap initial wheel position near target so first paint feels immediate, then roll dynamically
+      anim.currentX = Math.max(TRACK_MIN_X, anim.targetX - 48);
+      anim.currentMorph = 0;
+
+      setInterval(function () {
+        updateCountdown();
+        computeAndRender();
+      }, 1000);
+
+      requestAnimationFrame(animateWheel);
+    })();
+  </script>
+</body>
+</html>
