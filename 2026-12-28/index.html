@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訂閱浪費計算器</title>
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add('js')</script>
+<style id="fonts">/*FONTS*/</style>
+<style>
+:root{--ink:#1B0A3C;--lime:#C4F03A;--pink:#FF5C9C;--lilac:#DCD0FA;--plum:#452B78;
+  --pad:clamp(20px,3.6vw,64px);--step:28px;
+  --fat:"Dela Gothic One","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+  --slim:"WDXL Lubrifont TC","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+  --body:"Chiron GoRound TC","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+  --spring:cubic-bezier(.34,1.8,.64,1)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;font-synthesis:none}
+body{background:var(--lime);color:var(--ink);font:500 17px/1.55 var(--body);overflow-x:clip}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+
+/* 標題 */
+.head{background:var(--pink);padding:14px var(--pad) calc(var(--step) + 20px)}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:800}
+#lang{min-width:64px;min-height:44px;margin-right:-10px;padding:0 10px;background:none;border:0;font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+h1{font-size:min(16vw,108px);font-weight:900;line-height:1.1;white-space:nowrap;margin-top:6px}
+html[lang=en] h1{font-size:min(10.4vw,76px);line-height:1.2}
+.l{display:block}
+.g{display:inline-block;font-family:var(--fat);font-size:calc(1em*var(--s));transform:translateY(calc(var(--y)*1em)) rotate(calc(var(--r)*1deg))}
+.g.b{font-family:var(--slim)}
+html[lang=en] .g{margin-right:.2em}
+.g i{display:inline-block;font-style:normal}
+@keyframes rise{from{transform:translateY(105%) skewY(6deg);clip-path:inset(-10% -20% 100% -20%)}to{transform:none;clip-path:inset(-20%)}}
+.js h1.go i{animation:rise 1s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*70ms)}
+
+/* 清單 */
+.pick{position:relative;background:var(--lilac);margin-top:calc(var(--step)*-1);padding:calc(var(--step) + 20px) var(--pad) calc(var(--step) + 32px);
+  clip-path:polygon(0 70%,0 calc(var(--step)*.7),24% calc(var(--step)*.7),24% 0,57% 0,57% var(--step),83% var(--step),83% calc(var(--step)*.35),100% calc(var(--step)*.35),100% 100%,0 100%)}
+h2{font:800 22px/1.3 var(--body)}
+.hint{font-size:16px;color:var(--plum);margin-top:2px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#chips button{display:flex;align-items:center;gap:7px;min-height:46px;padding:0 13px 0 11px;background:#fff;border:3px solid var(--ink);font-size:16px;font-weight:800;transition:transform .25s var(--spring)}
+#chips svg{width:14px;height:14px;flex:none;stroke:currentColor;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#chips [aria-pressed=true]{background:var(--ink);color:var(--lime)}
+#chips .tick,#chips [aria-pressed=true] .plus{display:none}
+#chips [aria-pressed=true] .tick{display:block}
+button:active{transform:scale(.96)}
+form{display:grid;grid-template-columns:minmax(0,1fr) 112px auto;gap:8px;margin-top:16px}
+form label{display:block;font-size:15px;font-weight:800}
+.in{width:100%;height:48px;padding:0 10px;background:#fff;border:3px solid var(--ink);font-size:17px;font-weight:800;appearance:none}
+.in::placeholder{color:#6b5a93;font-weight:500;opacity:1}
+form button{align-self:end;height:48px;padding:0 15px;background:var(--lime);border:3px solid var(--ink);font-weight:800}
+#err{min-height:26px;margin-top:4px;font-size:16px;font-weight:800}
+#listHead{margin-top:10px}
+#rows{list-style:none;padding:0;margin-top:12px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;column-gap:8px;row-gap:6px;padding:4px 6px 10px 12px;background:#fff;border:3px solid var(--ink)}
+.row.off{background:var(--pink)}
+@keyframes pop{from{transform:scale(.94) rotate(-1deg)}to{transform:none}}
+.row.new{animation:pop .4s var(--spring)}
+.name{font-size:19px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.year{font-size:16px;font-weight:800;line-height:1.25;text-align:right;font-variant-numeric:tabular-nums}
+.del{width:44px;height:44px;display:grid;place-items:center;background:none;border:0}
+.del svg{width:18px;height:18px;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+.ctl{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px}
+.fee{display:flex;align-items:center;gap:5px;font-size:16px;font-weight:800;min-width:0;white-space:nowrap}
+.fee .in{width:78px;height:46px;padding:0 5px;text-align:right}
+.seg{display:flex;flex:none}
+.seg button{min-width:64px;height:46px;padding:0 7px;background:#fff;border:3px solid var(--ink);font-size:16px;font-weight:800}
+.seg button+button{margin-left:-3px}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.off .seg [aria-pressed=true]{color:var(--lime)}
+#fx{margin-top:12px;font-size:16px;color:var(--plum)}
+
+/* 結果 */
+.res{position:relative;background:var(--lime);margin-top:calc(var(--step)*-1);padding:calc(var(--step) + 18px) var(--pad) 40px;
+  clip-path:polygon(0 0,31% 0,31% calc(var(--step)*.8),64% calc(var(--step)*.8),64% calc(var(--step)*.25),88% calc(var(--step)*.25),88% var(--step),100% var(--step),100% 100%,0 100%)}
+.big{container-type:inline-size;height:100px;display:flex;align-items:center}
+#waste{font-family:var(--slim);font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:min(100px,calc(100cqw/var(--w,3)))}
+#waste small{font-size:.46em;margin-right:.12em}
+.mid{display:grid;grid-template-columns:116px minmax(0,1fr);gap:18px;align-items:center;margin-top:4px}
+#bin{width:100%;display:block;overflow:visible}
+#pile{transform:translateY(76px);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+#lid{transform-origin:20px 38px;transition:transform .45s var(--spring)}
+.has #lid{transform:rotate(-13deg)}
+dl{display:grid;gap:4px}
+dl div{display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:10px;align-items:baseline}
+dt{font-weight:800}
+dd{font-weight:800;font-size:22px;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+#share{font-size:16px;margin-top:4px;min-height:25px}
+#go{margin-top:16px;padding:12px 16px 14px;min-height:98px;border:3px solid var(--ink);background:#fff;display:grid;align-content:center}
+.has #go{background:var(--pink)}
+#goMain{font-weight:800;font-size:clamp(24px,2.3vw,32px);line-height:1.22;overflow-wrap:anywhere}
+#goSub{font-weight:800;font-size:18px}
+#copy{width:100%;min-height:54px;margin-top:12px;background:var(--ink);color:#fff;border:0;font-weight:800;font-size:18px}
+#copy:disabled{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink);cursor:default;transform:none}
+#said{min-height:52px;margin-top:8px;font-size:16px;overflow-wrap:anywhere;user-select:text}
+
+/* 手機：看不到結果時，底部一直有總數 */
+#bar{position:fixed;z-index:5;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border:0;text-align:left;font-weight:800;line-height:1.25;transition:transform .25s ease-out,visibility .25s}
+#bar.away{transform:translateY(100%);visibility:hidden}
+#bar b{display:block;color:var(--lime);font-size:23px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#bar span{font-size:16px}
+#barGo{text-align:right;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+
+@media (max-width:350px){.seg button{min-width:54px;padding:0 3px}.fee .in{width:66px}.fee span:last-child{display:none}form{grid-template-columns:minmax(0,1fr) 92px auto}}
+@media (min-width:900px){
+  :root{--step:clamp(28px,3.6vw,56px)}
+  main{display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);grid-template-rows:auto 1fr;min-height:100vh}
+  .head{grid-area:1/1;padding-right:calc(var(--step) + 20px);padding-bottom:calc(var(--step) + 12px)}
+  .top{min-height:44px}
+  h1{font-size:min(6.5vw,112px);line-height:1.06;margin-top:0}
+  html[lang=en] h1{font-size:min(4.5vw,76px)}
+  .res{grid-area:2/1;padding-top:calc(var(--step) + 8px);padding-right:calc(var(--step) + 20px)}
+  .stick{position:sticky;top:16px}
+  .pick{grid-area:1/2/3/3;margin:0 0 0 calc(var(--step)*-1);padding:26px var(--pad) 40px calc(var(--step) + 32px);
+    clip-path:polygon(var(--step) 0,100% 0,100% 100%,calc(var(--step)*.3) 100%,calc(var(--step)*.3) 74%,var(--step) 74%,var(--step) 41%,0 41%,0 17%,var(--step) 17%)}
+  form{grid-template-columns:minmax(0,1fr) 140px auto}
+  .fee .in{width:110px}.seg button{min-width:84px}
+  #bar{display:none}
+}
+@media (hover:hover){#chips button:hover{transform:rotate(-2deg) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){*,.js h1.go i{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div class="top"><span data-t="app">訂閱浪費計算器</span><button id="lang" type="button" lang="en" aria-label="Switch to English">EN</button></div>
+    <h1 id="title" aria-label="你一年浪費多少？">你一年浪費多少？</h1>
+  </header>
+
+  <section class="pick" aria-labelledby="h-pick">
+    <h2 id="h-pick" data-t="pick">點你有在付錢的</h2>
+    <p class="hint" data-t="hint">金額是估的，加進去後改成你的月費。</p>
+    <div id="chips"></div>
+    <form id="form" novalidate>
+      <label><span data-t="other">其他訂閱</span><input class="in" id="fName" maxlength="24" autocomplete="off"></label>
+      <label><span data-t="fee">月費</span><input class="in" id="fFee" inputmode="decimal" maxlength="10" autocomplete="off" placeholder="0"></label>
+      <button data-t="add">加入</button>
+    </form>
+    <p id="err" role="alert"></p>
+    <div id="listHead" hidden><h2 data-t="mark">沒在用的，按「沒在用」</h2></div>
+    <ul id="rows"></ul>
+    <p id="fx" hidden></p>
+  </section>
+
+  <section class="res" id="res" aria-labelledby="h-res">
+    <div class="stick">
+      <h2 id="h-res" data-t="waste">一年浪費</h2>
+      <div class="big"><p id="waste">NT$0</p></div>
+      <div class="mid">
+        <svg id="bin" viewBox="0 0 120 124" aria-hidden="true">
+          <defs><clipPath id="inside"><path d="M23 42H97L89 112Q88 117 83 117H37Q32 117 31 112Z"/></clipPath></defs>
+          <g fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round"><path d="M23 42H97L89 112Q88 117 83 117H37Q32 117 31 112Z"/></g>
+          <path d="M23 42H97L89 112Q88 117 83 117H37Q32 117 31 112Z" fill="#452B78"/>
+          <g clip-path="url(#inside)"><g id="pile" stroke="#1B0A3C" stroke-width="2.4"></g></g>
+          <path d="M23 42H97L89 112Q88 117 83 117H37Q32 117 31 112Z" fill="none" stroke="#1B0A3C" stroke-width="4" stroke-linejoin="round"/>
+          <g id="lid" stroke-linejoin="round">
+            <path d="M16 27H104V39H16ZM48 27V17H72V27" fill="#fff" stroke="#fff" stroke-width="13"/>
+            <path d="M48 27V17H72V27" fill="none" stroke="#1B0A3C" stroke-width="4"/>
+            <path d="M16 27H104V39H16Z" fill="#DCD0FA" stroke="#1B0A3C" stroke-width="4"/>
+          </g>
+        </svg>
+        <div>
+          <dl>
+            <div><dt data-t="monthly">每月總額</dt><dd id="month">NT$0</dd></div>
+            <div><dt data-t="yearly">一年總額</dt><dd id="year">NT$0</dd></div>
+          </dl>
+          <p id="share"></p>
+        </div>
+      </div>
+      <div id="go" role="status"><p id="goMain"></p><p id="goSub"></p></div>
+      <button id="copy" type="button" data-t="copy" disabled>複製結果</button>
+      <p id="said" role="status"></p>
+    </div>
+  </section>
+</main>
+<button id="bar" class="away" type="button"><span><span data-t="waste">一年浪費</span><b id="barSum">NT$0</b></span><span id="barGo"></span></button>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const RATE = 32; // 只在換幣別、又沒有該幣別金額時粗估
+const T = {
+  zh: { app:'訂閱浪費計算器', pick:'點你有在付錢的', hint:'金額是估的，加進去後改成你的月費。', other:'其他訂閱', fee:'月費', add:'加入',
+    mark:'沒在用的，按「沒在用」', waste:'一年浪費', monthly:'每月總額', yearly:'一年總額', copy:'複製結果', ph:'名稱',
+    cur:'NT$', per:'／月', on:'有在用', off:'沒在用', yr:v=>`一年 ${v}`, yrOff:v=>`一年白付 ${v}`,
+    del:n=>`刪除 ${n}`, feeOf:n=>`${n} 的月費`, useOf:n=>`${n} 有沒有在用`,
+    needName:'先填訂閱的名稱。', needFee:'月費要大於 0。',
+    share:p=>`付的錢有 ${p} 沒用到`,
+    empty:['先點你的訂閱','再把沒在用的標出來。'], fine:['沒有浪費，繼續保持','每一個都有在用。'], noFee:['先填上月費','才算得出浪費多少。'],
+    stop:(n,v)=>[`先停 ${n}`,`一年省下 ${v}`],
+    line:(x,y,z)=>`我有 ${x} 個訂閱，一年浪費 ${y}，先停 ${z}`, lineOk:(x,y)=>`我有 ${x} 個訂閱，一年 ${y}，全部都有在用`,
+    copied:s=>`已複製：${s}`, manual:s=>`沒辦法自動複製，長按選取這句：${s}`,
+    fx:'有些金額是用 US$1 = NT$32 粗算的，請改成實際月費。',
+    title:[[['你','a',1,0,-2],['一','b',1.2,.04,0],['年','a',.86,-.05,3]],[['浪','b',1.18,.05,0],['費','a',.86,-.03,-3],['多','b',1.16,.05,0],['少','a',.9,-.02,3],['？','a',.8,.02,-2]]] },
+  en: { app:'Subscription waste calculator', pick:'Tap what you pay for', hint:'Prices are estimates. Change them to what you pay.', other:'Something else', fee:'Per month', add:'Add',
+    mark:'Not using it? Tap “Unused”', waste:'Wasted per year', monthly:'Per month', yearly:'Per year', copy:'Copy result', ph:'Name',
+    cur:'US$', per:'/mo', on:'Using', off:'Unused', yr:v=>`${v} a year`, yrOff:v=>`${v} wasted`,
+    del:n=>`Remove ${n}`, feeOf:n=>`${n} monthly fee`, useOf:n=>`Do you use ${n}?`,
+    needName:'Enter a name first.', needFee:'The monthly fee must be more than 0.',
+    share:p=>`${p} of it goes unused`,
+    empty:['Add your subscriptions','Then mark the ones you don’t use.'], fine:['Nothing wasted. Keep it up','You use every one of them.'], noFee:['Enter the monthly fee','Then you’ll see what it wastes.'],
+    stop:(n,v)=>[`Cancel ${n} first`,`Saves ${v} a year`],
+    line:(x,y,z)=>`I have ${x} subscription${x===1?'':'s'} and waste ${y} a year. First to go: ${z}`, lineOk:(x,y)=>`I have ${x} subscription${x===1?'':'s'} for ${y} a year, and I use all of them`,
+    copied:s=>`Copied: ${s}`, manual:s=>`Couldn’t copy. Select this line instead: ${s}`,
+    fx:'Some amounts use a rough US$1 = NT$32. Change them to what you pay.',
+    title:[[['How','a',1,0,-2],['much','b',1.24,.03,0]],[['do','a',.84,-.04,3],['you','b',1.2,.03,0],['waste?','a',1,.02,-2]]] }
+};
+// [代號, 中文名, 英文名, 台幣估價, 美金估價]
+const PRE = [['netflix','Netflix','Netflix',380,19.99],['youtube','YouTube Premium','YouTube Premium',199,15.99],['disney','Disney+','Disney+',270,18.99],['spotify','Spotify','Spotify',168,12.99],
+  ['icloud','iCloud+','iCloud+',90,2.99],['google','Google One','Google One',65,1.99],['chatgpt','ChatGPT','ChatGPT',650,20],['claude','Claude','Claude',650,20],
+  ['gym','健身房','Gym',1200,40],['news','新聞','News',250,10],['game','遊戲會員','Gaming',250,10],['design','設計軟體','Design app',400,15]];
+
+let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh', items = [], uid = 0, raf = 0, last;
+const shown = { waste: 0, month: 0, year: 0 }, t = () => T[lang], calm = matchMedia('(prefers-reduced-motion:reduce)');
+const cents = v => Math.round(v * 100) / 100;
+const num = v => { v = cents(v); const d = Number.isInteger(v) ? 0 : 2; return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+const cash = v => t().cur + num(v);
+const clean = s => { let [a, ...b] = s.normalize('NFKC').replace(/[^\d.]/g, '').split('.'); a = a.slice(0, 6); return b.length ? a + '.' + b.join('').slice(0, 2) : a; };
+const nameOf = it => it.pre ? it.pre[lang === 'zh' ? 1 : 2] : it.name;
+const feeOf = it => it.fee[lang] ?? (lang === 'en' ? cents(it.fee.zh / RATE) : Math.round(it.fee.en * RATE));
+
+function calc() {
+  const sum = a => cents(a.reduce((n, it) => n + feeOf(it), 0)), off = items.filter(it => !it.used);
+  const top = off.reduce((m, it) => feeOf(it) > (m ? feeOf(m) : 0) ? it : m, null), month = sum(items);
+  return { month, year: cents(month * 12), waste: cents(sum(off) * 12), top, off: off.length };
+}
+
+function paint(v) {
+  $('#waste').replaceChildren(Object.assign(document.createElement('small'), { textContent: t().cur }), num(v.waste));
+  $('#month').textContent = cash(v.month); $('#year').textContent = cash(v.year); $('#barSum').textContent = cash(v.waste);
+}
+function countTo(to, jump) {
+  cancelAnimationFrame(raf);
+  const from = { ...shown }, t0 = performance.now(), fit = (...v) => $('#waste').style.setProperty('--w', Math.max(...v.map(x => num(x).length)) * .6 + 1.3);
+  if (jump || calm.matches) { Object.assign(shown, to); fit(to.waste); return paint(shown); }
+  fit(from.waste, to.waste); // 數字變短時，跑完才放大，中途不會被切
+  const step = now => {
+    const k = Math.min(1, Math.max(0, now - t0) / 650), e = 1 - (1 - k) ** 4;
+    for (const key in shown) shown[key] = k === 1 ? to[key] : Math.round(from[key] + (to[key] - from[key]) * e);
+    paint(shown); if (k < 1) raf = requestAnimationFrame(step); else fit(to.waste);
+  };
+  raf = requestAnimationFrame(step);
+}
+const say = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+
+function update(jump) {
+  const c = calc(), L = t();
+  countTo({ waste: c.waste, month: c.month, year: c.year }, jump);
+  const part = c.year ? c.waste / c.year : 0, pct = part > 0 && part < .01 ? '<1%' : (part < 1 ? Math.min(99, Math.round(part * 100)) : 100) + '%';
+  $('#pile').style.transform = `translateY(${76 - 76 * (part ? Math.max(.14, part) : 0)}px)`;
+  $('#res').classList.toggle('has', !!c.top);
+  say($('#share'), c.top ? L.share(pct) : '');
+  const [a, b] = !items.length ? L.empty : c.top ? L.stop(nameOf(c.top), cash(feeOf(c.top) * 12)) : c.off || !c.year ? L.noFee : L.fine;
+  say($('#goMain'), a); say($('#goSub'), b); say($('#barGo'), a);
+  $('#copy').disabled = !items.length || !c.year || (!c.top && !!c.off);
+  last = c; say($('#said'), '');
+  $('#listHead').hidden = !items.length;
+  $('#fx').hidden = !items.some(it => it.fee[lang] === undefined);
+  for (const it of items) {
+    const li = $(`[data-id="${it.id}"]`), y = cash(feeOf(it) * 12);
+    if (!li) continue;
+    li.classList.toggle('off', !it.used);
+    say($('.year', li), it.used ? L.yr(y) : L.yrOff(y));
+    $('.yes', li).setAttribute('aria-pressed', it.used); $('.no', li).setAttribute('aria-pressed', !it.used);
+  }
+  document.querySelectorAll('#chips button').forEach((b, i) => b.setAttribute('aria-pressed', items.some(it => it.pre === PRE[i])));
+  bar();
+}
+
+function makeRow(it) {
+  const L = t(), n = nameOf(it), li = document.createElement('li');
+  li.className = 'row'; li.dataset.id = it.id;
+  li.innerHTML = `<span class="name"></span><span class="year"></span><button class="del" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3 15 15M15 3 3 15"/></svg></button>
+    <div class="ctl"><label class="fee"><span>${L.cur}</span><input class="in" inputmode="decimal" maxlength="10" autocomplete="off"><span>${L.per}</span></label>
+    <div class="seg" role="group"><button class="yes" type="button">${L.on}</button><button class="no" type="button">${L.off}</button></div></div>`;
+  $('.name', li).textContent = n; $('.del', li).setAttribute('aria-label', L.del(n)); $('.seg', li).setAttribute('aria-label', L.useOf(n));
+  const f = $('.in', li); f.setAttribute('aria-label', L.feeOf(n)); f.value = String(feeOf(it));
+  f.addEventListener('focus', () => setTimeout(() => { if (document.activeElement === f) f.select(); }));
+  f.addEventListener('input', e => { if (e.isComposing) return; setFee(); });
+  f.addEventListener('compositionend', setFee);
+  f.addEventListener('blur', () => { f.value = String(feeOf(it)); });
+  f.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) f.blur(); });
+  function setFee() { const c = clean(f.value); if (c !== f.value) f.value = c; const v = Number(c) || 0; if (v === feeOf(it)) return; it.fee = { [lang]: v }; update(); }
+  $('.yes', li).onclick = () => { it.used = true; update(); };
+  $('.no', li).onclick = () => { it.used = false; update(); };
+  $('.del', li).onclick = () => { const next = li.nextElementSibling || li.previousElementSibling; drop(it); (next ? $('.del', next) : $('#chips button')).focus({ preventScroll: true }); };
+  return li;
+}
+function add(it) { it.id = ++uid; it.used = true; items.unshift(it); const li = makeRow(it); li.classList.add('new'); $('#rows').prepend(li); update(); }
+function drop(it) { items = items.filter(x => x !== it); $(`[data-id="${it.id}"]`).remove(); update(); }
+
+function drawText() {
+  const L = t(); let i = 0;
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'; document.title = L.app;
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = L[e.dataset.t]; });
+  const h = $('#title'); h.classList.remove('go');
+  h.setAttribute('aria-label', L.title.map(l => l.map(g => g[0]).join(lang === 'zh' ? '' : ' ')).join(lang === 'zh' ? '' : ' '));
+  h.innerHTML = L.title.map(l => `<span class="l" aria-hidden="true">${l.map(([c, k, s, y, r]) => `<span class="g ${k}" style="--s:${s};--y:${y};--r:${r};--i:${i++}"><i>${c}</i></span>`).join('')}</span>`).join('');
+  $('#lang').textContent = lang === 'zh' ? 'EN' : '中文'; $('#lang').lang = lang === 'zh' ? 'en' : 'zh-Hant';
+  $('#lang').setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切換成中文');
+  $('#fName').placeholder = L.ph; $('#fx').textContent = L.fx; $('#err').textContent = '';
+  $('#chips').replaceChildren(...PRE.map(p => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<svg class="plus" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2V12M2 7H12"/></svg><svg class="tick" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3.5"/></svg>';
+    b.append(p[lang === 'zh' ? 1 : 2]);
+    b.onclick = () => { const it = items.find(x => x.pre === p); it ? drop(it) : add({ pre: p, fee: { zh: p[3], en: p[4] } }); };
+    return b;
+  }));
+  $('#rows').replaceChildren(...items.map(makeRow)); update(true);
+}
+
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('#fName'), f = $('#fFee'), name = n.value.trim(), v = Number(clean(f.value)) || 0;
+  if (!name) { $('#err').textContent = t().needName; return n.focus(); }
+  if (!v) { $('#err').textContent = t().needFee; return f.focus(); }
+  $('#err').textContent = ''; n.value = f.value = ''; add({ name, fee: { [lang]: v } });
+  if (matchMedia('(pointer:coarse)').matches) document.activeElement.blur(); else n.focus({ preventScroll: true });
+});
+$('#form').addEventListener('input', () => { $('#err').textContent = ''; });
+$('#lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; drawText(); };
+
+const text = () => last.top ? t().line(items.length, cash(last.waste), nameOf(last.top)) : t().lineOk(items.length, cash(last.year));
+$('#copy').onclick = async () => {
+  const s = text(); let ok = false;
+  try { await navigator.clipboard.writeText(s); ok = true; } catch {
+    const a = document.createElement('textarea'); a.value = s; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch {} a.remove(); $('#copy').focus({ preventScroll: true });
+  }
+  if (s === text()) $('#said').textContent = ok ? t().copied(s) : t().manual(s);
+};
+
+let seen = false, typing = false;
+function bar() { $('#bar').classList.toggle('away', seen || typing || !items.length); }
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; bar(); }, { rootMargin: '0px 0px -190px 0px' }).observe($('#res'));
+document.addEventListener('focusin', e => { typing = e.target.matches('input'); bar(); });
+document.addEventListener('focusout', () => { typing = false; bar(); });
+$('#bar').onclick = () => $('#res').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+
+let coins = '';
+for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) coins = `<ellipse cx="${24 + c * 24 + (r % 2) * 11}" cy="${50 + r * 10}" rx="14" ry="7" fill="${(r * 3 + c) % 5 ? '#FF5C9C' : '#fff'}"/>` + coins;
+$('#pile').innerHTML = coins;
+
+drawText();
+const enter = () => $('#title').classList.add('go');
+Promise.race([document.fonts ? document.fonts.ready : 0, new Promise(r => setTimeout(r, 800))]).then(enter);
+})();
+</script>
+<noscript><p style="padding:20px;font-weight:800">這個計算器需要開啟 JavaScript。</p></noscript>
+</body>
+</html>
