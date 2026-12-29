@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>你的避難包，應該裝什麼？</title>
+<meta name="description" content="選性別、勾物品，看避難包有多重、背不背得動、還缺什麼。">
+<link rel="icon" href="data:,">
+<!--FONTS--><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@900&family=Noto+Sans+TC:wght@500..700&display=swap"><!--/FONTS-->
+<style>
+:root{--blue:#0072e3;--yellow:#ffb200;--orange:#ff5c38;--paper:#f4e9e1;--sky:#9fcbf6;
+  --gap:clamp(10px,1.4vw,26px);--pad:clamp(18px,1.5vw,28px);--r:clamp(26px,2.604vw,46px);
+  --swap:cubic-bezier(.19,1,.22,1);
+  --round:"Chiron GoRound TC","Arial Rounded MT Bold","PingFang TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:#000;font:500 16px/1.6 var(--body);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+ul{list-style:none;padding:0}
+:focus-visible{outline:4px solid #000;outline-offset:3px}
+h1,h2,.num{font-family:var(--round);font-weight:900}
+h2{font-size:26px;line-height:1.16;letter-spacing:-.02em}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.035em;line-height:.92;white-space:nowrap}
+
+/* 平面圖 */
+main{display:grid;gap:var(--gap);padding:10px 10px 96px}
+.steps{display:grid;gap:var(--gap);min-width:0;align-content:start;container:steps/inline-size}
+.pair{display:flex;flex-direction:column;gap:var(--gap)}
+.cell{position:relative;min-width:0;padding:var(--pad);border-radius:var(--r);background:var(--bg);color:var(--fg)}
+.line{border:1.5px solid #000}
+@keyframes open{from{clip-path:inset(100% 0 0 0 round 46px)}to{clip-path:inset(0 0 0 0 round 26px)}}
+.in{animation:open 1s cubic-bezier(.45,0,.55,1) backwards;animation-delay:calc(var(--i)*.1s)}
+
+/* 標題、性別 */
+.title{--bg:var(--paper);--fg:#000;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+h1{font-size:min(16.4cqw,96px);line-height:1.08;letter-spacing:-.05em}
+h1 span{display:block;white-space:nowrap}
+.sex{--bg:var(--orange);--fg:#000;display:flex;flex-direction:column;gap:12px}
+.sexes{display:flex;gap:10px;flex:1}
+.sexes button{flex:1 1 0;min-width:0;min-height:104px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;background:var(--paper);border:1.5px solid #000;border-radius:22px;transition:flex-grow .7s var(--swap),background-color .3s,color .3s}
+.sexes [aria-pressed=true]{flex-grow:1.5;background:#000;color:var(--yellow)}
+.sexes b{font:900 22px/1.1 var(--round)}
+.sexes .num{font-size:42px}
+.sexes small,.total small,.days small{font-size:.42em;letter-spacing:0;margin-left:.15em}
+
+/* 水 */
+.water{--bg:var(--blue);--fg:#fff}
+.water :focus-visible{outline-color:#fff}
+.head{display:flex;align-items:center;gap:10px;min-height:36px}
+.head svg{width:34px;height:34px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sub{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wbody{display:grid;gap:14px 28px;margin-top:12px}
+.step{display:flex;align-items:center;gap:12px}
+.step button{width:52px;height:52px;flex:none;border:0;border-radius:18px;background:#fff;color:#000;display:grid;place-items:center;transition:transform .2s}
+.step button:active,.chips button:active{transform:scale(.95)}
+.step button:disabled{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.step svg{width:20px;height:20px;stroke:currentColor;stroke-width:4;stroke-linecap:round}
+.step .num{font-size:44px;min-width:2.5em;text-align:center}
+.step .num small{font-size:.42em;letter-spacing:0;margin-left:.15em}
+#bottles{display:flex;height:74px;align-items:flex-end}
+#bottles svg{flex:0 1 28px;min-width:0;height:74px}
+.days{display:grid;gap:12px}
+.days .num{font-size:44px}
+.days p+p{margin-top:8px}
+.kg{display:flex;align-items:center;gap:8px;font-weight:700}
+.kg button,.kg input{height:44px;border-radius:14px}
+.kg button{width:44px;padding:0;border:1.5px solid #fff;background:none;font-size:22px;line-height:1}
+.kg input{width:62px;border:0;background:#fff;color:#000;text-align:center;font-size:18px;font-weight:700}
+.kg button:disabled{border-style:dashed}
+.kg input:disabled{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+
+/* 五類物品 */
+.food{--bg:var(--yellow);--fg:#000}
+.medical{--bg:#fff;--fg:#000}
+.warmth{--bg:var(--orange);--fg:#000}
+.docs{--bg:var(--paper);--fg:#000}
+.tools{--bg:#000;--fg:var(--yellow)}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:10px -8px -6px}
+.items label{position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.items input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.items label>span{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;align-items:center;min-height:54px;padding:5px 8px;border-radius:14px;transition:background-color .2s,color .2s}
+.items input:focus-visible+span{outline:4px solid #000;outline-offset:1px}
+.tools input:focus-visible+span{outline-color:#fff}
+.items svg{grid-row:1/3;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.items svg path{opacity:0;stroke-width:3}
+.items b{font-weight:700;line-height:1.3;white-space:nowrap;align-self:end}
+.items i{font-style:normal;font-size:14px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums;align-self:start}
+.items input:checked+span{background:var(--fg);color:var(--bg)}
+.items input:checked+span path{opacity:1}
+@media (hover:hover){.items label:hover>span{box-shadow:inset 0 0 0 1.5px currentColor}}
+
+/* 背包：面積＝重量 */
+.pack{--bg:var(--yellow);--fg:#000;display:flex;flex-direction:column;gap:12px;transition:background-color .5s,color .3s;scroll-margin:10px}
+.pack[data-s=over]{--bg:var(--orange)}
+.pack[data-s=ok]{--bg:var(--blue);--fg:#fff}
+.pack[data-s=ok] :focus-visible{outline-color:#fff}
+.total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.total .num{font-size:clamp(54px,5.2vw,80px)}
+.total>span{font-weight:700}
+.bar{position:relative;height:20px;border:1.5px solid currentColor;border-radius:10px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:currentColor;transition:width .7s var(--swap)}
+.bar u{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--paper);transition:left .7s var(--swap);opacity:0}
+[data-s=over] .bar u{opacity:1}
+.stage{height:310px;display:flex;justify-content:center;align-items:flex-end}
+.bag{position:relative;height:64%;aspect-ratio:1.25;max-width:86%;container-type:size}
+.strap{position:absolute;top:24%;width:44px;height:58%;border:11px solid #000;border-radius:22px}
+.strap.l{left:-20px}.strap.r{right:-20px}
+.shell{position:absolute;inset:0;background:#000;border-radius:22px 22px 30px 30px}
+.well{position:absolute;inset:12px;background:var(--paper);border-radius:4px 4px 20px 20px}
+.fill{position:absolute;inset:0;display:flex;flex-direction:column-reverse;clip-path:inset(-60% 0 0 0 round 0 0 20px 20px)}
+.lay{flex:none;height:0;display:flex;background:var(--c);transition:height .8s var(--swap)}
+.blk{flex:0 1 0;min-width:0;overflow:hidden;container-type:size;color:var(--t,#000);transition:flex-grow .8s var(--swap)}
+.blk.on{box-shadow:inset 0 0 0 .75px currentColor}
+.blk span{display:none;height:100%;place-items:center;font-size:13px;font-weight:700;line-height:1;white-space:nowrap}
+@container (min-width:36px) and (min-height:17px){.blk .s{display:grid}}
+@container (min-width:70px) and (min-height:17px){.blk .m{display:grid}}
+.lid{position:absolute;left:-7px;right:-7px;top:-20px;height:34px;display:grid;place-items:center;background:#000;color:#fff;border-radius:17px 17px 12px 12px;font-size:14px;font-weight:700;line-height:1;transform:translateY(calc(var(--sp,0)*(24px - 100cqh)));transition:transform .8s var(--swap);transform-origin:0 100%}
+.lid::before{content:"";position:absolute;z-index:-1;left:33%;right:33%;top:-22px;height:34px;border:10px solid #000;border-bottom:0;border-radius:20px 20px 0 0}
+[data-s=over] .lid{transform:translateY(calc(var(--sp,0)*(24px - 100cqh) - 4px)) rotate(-4deg)}
+.verdict{min-height:150px}
+.verdict h2{font-size:clamp(28px,2.3vw,34px)}
+.verdict h2:focus{outline:0}
+.verdict p{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:44px;padding:0 14px;border:1.5px solid #000;border-radius:22px;background:var(--paper);color:#000;font-weight:700;white-space:nowrap;transition:transform .2s}
+.acts{display:flex;gap:10px}
+.acts button{min-height:52px;border-radius:18px;font-weight:700;border:1.5px solid currentColor;background:none;padding:0 16px;white-space:nowrap}
+#copy{flex:1;background:#000;color:#fff;border-color:#000}
+#copy:disabled{background:none;color:inherit;border-color:currentColor}
+#said{font-size:15px;font-weight:700;overflow-wrap:anywhere;user-select:text;white-space:pre-line}
+#said:empty{display:none}
+
+.foot{--bg:var(--paper);--fg:#000;display:grid;gap:10px}
+.foot p{font-size:15px;max-width:40em}
+.foot a{color:inherit;text-underline-offset:3px}
+
+/* 手機：看不到背包時，底部一直有總重 */
+#dock{position:fixed;z-index:5;inset:auto 0 0 0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:72px;border:0;background:#000;color:#fff;text-align:left;transition:transform .3s ease-out,visibility .3s}
+#dock.away{transform:translateY(100%);visibility:hidden}
+#dock .num{font-size:30px;color:var(--yellow)}
+#dock .num small{font:700 15px var(--body);letter-spacing:0;color:#fff;margin-left:6px}
+#dock>b{font:900 18px/1.25 var(--round);text-align:right}
+#dock i{position:absolute;left:0;top:0;height:6px;background:var(--yellow);transition:width .7s var(--swap)}
+#dock[data-s=over] i{background:var(--orange)}
+#dock:focus-visible{outline:4px solid #fff;outline-offset:-8px}
+
+@container steps (min-width:520px){
+  .items label>span{grid-template-columns:22px minmax(0,1fr) auto;min-height:44px}
+  .items svg{grid-row:auto}
+  .items b,.items i{align-self:center}
+  .items i{font-size:15px}
+  .wbody{grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .days{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+  .days p+p{margin:0}
+}
+@container steps (min-width:790px){
+  .pair{flex-direction:row}
+  .pair>*{flex:var(--g) 1 0}
+  .narrow .items{grid-template-columns:minmax(0,1fr)}
+  .tools .items{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wbody{grid-template-columns:auto minmax(0,1fr) auto}
+  .days{grid-column:auto;display:grid;justify-content:start;max-width:270px}
+  /* 換格：看哪一格，那格變寬，鄰格讓位。停 120ms 才動 */
+  .swap>*{transition:flex-grow 1s var(--swap)}
+  .swap>:has(:focus-visible){flex-grow:calc(var(--g)*1.34)}
+}
+@media (hover:hover) and (pointer:fine){
+  @container steps (min-width:790px){.swap>:hover{flex-grow:calc(var(--g)*1.34);transition-delay:.12s}}
+}
+@media (min-width:900px){
+  main{grid-template-columns:minmax(0,1fr) clamp(340px,30vw,500px);grid-template-rows:auto 1fr;padding:20px}
+  .pack{grid-area:1/2/3/3;position:sticky;top:20px;height:calc(100vh - 40px);min-height:620px;align-self:start}
+  .foot{grid-area:2/1;align-self:start}
+  .stage{flex:1 1 0;min-height:0;height:auto}
+  #dock{display:none}
+}
+@media (max-width:350px){.kg span{font-size:15px}.items b{font-size:15px}.step .num{min-width:2.1em}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bottle" viewBox="0 0 28 74"><path d="M10 3h8v8h-8z" fill="#ffb200" stroke="#000" stroke-width="2"/><path d="M10 11h8c0 7 6 8 6 16v40q0 5-5 5H9q-5 0-5-5V27c0-8 6-9 6-16z" fill="#fff" stroke="#000" stroke-width="2"/><path d="M4 34h20v18H4z" fill="#9fcbf6" stroke="#000" stroke-width="2"/></symbol>
+</svg>
+<main>
+  <div class="steps">
+    <div class="pair">
+      <header class="cell line title in" style="--g:5.4;--i:0">
+        <h1 aria-label="你的避難包，應該裝什麼？"><span aria-hidden="true">你的避難包，</span><span aria-hidden="true">應該裝什麼？</span></h1>
+        <p>勾一樣，就放進包裡一樣。看看你背不背得動。</p>
+      </header>
+      <section class="cell sex in" id="sex" style="--g:4.6;--i:1" aria-labelledby="h-sex">
+        <h2 id="h-sex">先選性別</h2>
+        <div class="sexes">
+          <button type="button" data-sex="m" aria-pressed="false"><b>男性</b><span>最多背<br><span class="num">15<small>公斤</small></span></span></button>
+          <button type="button" data-sex="f" aria-pressed="false"><b>女性</b><span>最多背<br><span class="num">10<small>公斤</small></span></span></button>
+        </div>
+      </section>
+    </div>
+
+    <section class="cell water in" style="--i:2" aria-labelledby="h-water">
+      <div class="head"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3C11 12 7 16 7 21a10 10 0 0 0 20 0c0-5-4-9-10-18zM12 22a5 5 0 0 0 4 4"/></svg><h2 id="h-water">水</h2><span class="sub">一瓶 600 ml，0.62 kg</span></div>
+      <div class="wbody">
+        <div class="step">
+          <button type="button" id="less" aria-label="少一瓶水"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button>
+          <p class="num" role="status"><span id="count">0</span><small>瓶</small></p>
+          <button type="button" id="more" aria-label="多一瓶水"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M10 3v14"/></svg></button>
+        </div>
+        <div id="bottles" aria-hidden="true"></div>
+        <div class="days">
+          <div><p class="num" id="days"></p><p id="need"></p></div>
+          <div class="kg"><label for="kg">體重</label><button type="button" id="kgLess" aria-label="體重減 1 公斤">−</button><input id="kg" inputmode="numeric" maxlength="3" autocomplete="off"><button type="button" id="kgMore" aria-label="體重加 1 公斤">＋</button><span>公斤</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="cats" style="display:contents"></div>
+  </div>
+
+  <section class="cell pack in" id="pack" data-s="start" style="--i:3" aria-label="你的避難包">
+    <div class="total"><p class="num"><span id="sum">0.80</span><small>公斤</small></p><span id="cap"></span></div>
+    <div class="bar" id="bar" role="progressbar" aria-label="總重占上限的比例" aria-valuemin="0" aria-valuemax="100"><i></i><u></u></div>
+    <div class="stage" aria-hidden="true">
+      <div class="bag" id="bag"><span class="strap l"></span><span class="strap r"></span><div class="shell"></div><div class="well"><div class="fill" id="fill"></div></div><div class="lid" id="lid"></div></div>
+    </div>
+    <div class="verdict"><h2 id="vMain" role="status" tabindex="-1"></h2><p id="vSub"></p><div class="chips" id="chips"></div></div>
+    <div class="acts"><button type="button" id="copy">複製結果</button><button type="button" id="clear">全部拿出來</button></div>
+    <p id="said" role="status"></p>
+  </section>
+
+  <footer class="cell line foot">
+    <h2>清單以外，你一定會塞哪一樣？</h2>
+    <p>重量都是估計值，空包以 0.8 公斤計算，以你家裡的東西實際秤重為準。</p>
+    <p>重量上限（男 15、女 10 公斤）和每天最低飲水量（體重 × 15 ml）依內政部消防署的避難包建議。這是最低量，不含煮食和清潔。每個人體力不同，背起來走一段最準。</p>
+    <p>「還缺」只檢查七樣基本的：一天份的水、食物、急救包、保暖物、證件影本、手電筒、哨子。要吃藥、戴眼鏡的人，這兩樣也別漏。</p>
+  </footer>
+</main>
+<button type="button" id="dock"><i></i><span class="num"><span id="dSum"></span><small id="dCap"></small></span><b id="dMain"></b></button>
+<noscript><p style="padding:20px;font-weight:700">這個計算器需要開啟 JavaScript。</p></noscript>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const BASE = 800, BOTTLE = 620, ML = 600, PER_KG = 15, MAX = 16; // 重量一律用整數公克
+const SEX = { m: { name: '男性', limit: 15000, kg: 70 }, f: { name: '女性', limit: 10000, kg: 55 } };
+const CATS = [
+  { id: 'food', name: '食物', c: '#ffb200', g: 3, icon: 'M7 8v18c0 5 20 5 20 0V8M7 8c0 5 20 5 20 0S7 3 7 8M7 15c0 5 20 5 20 0', items: [['口糧', 400], ['罐頭', 500], ['即食飯', 600], ['能量棒', 250]] },
+  { id: 'medical', name: '醫療清潔', c: '#fff', g: 5, icon: 'M4 11h26v18H4zM12 11V5h10v6M17 15v10M12 20h10', items: [['藥品', 100], ['急救包', 300], ['口罩', 30], ['衛生紙濕巾', 250], ['毛巾', 80], ['酒精', 120], ['眼鏡', 80]] },
+  { id: 'warmth', name: '保暖衣物', c: '#ff5c38', g: 5, icon: 'M12 4 3 10l4 7 3-2v15h14V15l3 2 4-7-9-6c-1 5-9 5-10 0zM17 8v22', items: [['雨衣', 200], ['外套', 500], ['保暖毯', 60], ['換洗衣物', 400], ['鞋', 700], ['手套', 100], ['睡袋', 800]] },
+  { id: 'docs', name: '證件財物', c: '#9fcbf6', g: 3, icon: 'M3 7h28v20H3zM8 22c0-5 8-5 8 0M12 12a2 2 0 1 0 .1 0M20 14h6M20 20h6', items: [['證件影本', 30], ['現金', 150], ['鑰匙', 50], ['紙筆', 80]] },
+  { id: 'tools', name: '工具', c: '#000', t: '#ffb200', g: 1, icon: 'M3 13h15l6-5v18l-6-5H3zM9 13v8M29 11l2-1M30 17h2M29 23l2 1', items: [['手電筒', 200], ['哨子', 15], ['收音機', 250], ['行動電源', 220], ['充電線', 40], ['電池', 100]] }
+];
+const WEIGHT = Object.fromEntries(CATS.flatMap(c => c.items));
+// 必需品：每組至少一樣；add 是一鍵補上時放進去的東西
+const MUST = [
+  { name: '食物', any: CATS[0].items.map(i => i[0]), add: '口糧' }, { name: '急救包', any: ['急救包'], add: '急救包' },
+  { name: '保暖物', any: ['保暖毯', '外套', '睡袋'], add: '保暖毯' }, { name: '證件影本', any: ['證件影本'], add: '證件影本' },
+  { name: '手電筒', any: ['手電筒'], add: '手電筒' }, { name: '哨子', any: ['哨子'], add: '哨子' }
+];
+const KEEP = ['藥品', '眼鏡', '現金', '鑰匙']; // 超重時也不建議拿掉
+
+const has = new Set();
+let sex = null, bottles = 0, kg = null, kgTouched = false, out = '';
+
+const show = g => (Math.ceil(g / 10) / 100).toFixed(2);          // 總重、超重：進位，不低報
+const left = g => (Math.floor(g / 10) / 100).toFixed(2);         // 剩餘：捨去，不高報
+const needBottles = () => Math.ceil((kg || 70) * PER_KG / ML);
+const total = () => BASE + bottles * BOTTLE + [...has].reduce((n, k) => n + WEIGHT[k], 0);
+const dayCount = () => (Math.floor(bottles * ML * 10 / (kg * PER_KG)) / 10).toFixed(1);
+
+function missing() {
+  const m = MUST.filter(g => !g.any.some(k => has.has(k))).map(g => ({ text: `放入${g.add}`, name: g.name, go: () => has.add(g.add) }));
+  const n = needBottles();
+  if (bottles < n) m.unshift({ text: `放入 ${n - bottles} 瓶水`, name: '水', go: () => { bottles = n; } });
+  return m;
+}
+function tooHeavy(over) {
+  const keep = new Set(KEEP), need = needBottles(), pick = [];
+  for (const g of MUST) { const own = g.any.filter(k => has.has(k)).sort((a, b) => WEIGHT[a] - WEIGHT[b]); if (own.length) keep.add(own[0]); }
+  let pool = [...has].filter(k => !keep.has(k)).sort((a, b) => WEIGHT[a] - WEIGHT[b]);
+  // 先減超過三天份的水，再減非必需品，最後才減到剩一天份的水
+  let w = Math.min(Math.max(0, bottles - need * 3), Math.ceil(over / BOTTLE)); over -= w * BOTTLE;
+  while (over > 0 && pool.length) {
+    const k = pool.find(x => WEIGHT[x] >= over) || pool[pool.length - 1];
+    pick.push({ text: `拿掉${k}`, go: () => has.delete(k) }); over -= WEIGHT[k]; pool = pool.filter(x => x !== k);
+  }
+  if (over > 0) w += Math.min(Math.max(0, bottles - w - need), Math.ceil(over / BOTTLE));
+  if (w) pick.unshift({ text: `拿掉 ${w} 瓶水`, go: () => { bottles -= w; } });
+  return pick;
+}
+
+/* 建立物品格與背包色塊 */
+const box = '<svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="6"/><path d="M6.5 11.5 10 15l6-8"/></svg>';
+const inputs = {}, blocks = {}, layers = {}, subs = {};
+function layer(id, c, t) { const l = el('div', 'lay'); l.style.setProperty('--c', c); if (t) l.style.setProperty('--t', t); $('#fill').append(l); return layers[id] = l; }
+function block(l, name) { const b = el('div', 'blk'); b.append(el('span', name.length > 2 ? 'm' : 's', name)); l.append(b); return b; }
+const put = (b, g) => { b.style.flexGrow = g; b.classList.toggle('on', g > 0); };
+
+put(block(layer('base', '#3a3a3a', '#fff'), '空包'), BASE);
+layer('water', '#0072e3', '#fff');
+const waterBlocks = Array.from({ length: MAX }, () => block(layers.water, '水'));
+let pair;
+CATS.forEach((c, i) => {
+  if (i % 2 === 0) { pair = el('div', 'pair swap'); $('#cats').append(pair); }
+  const s = el('section', `cell ${c.id}${c.g === 3 ? ' narrow' : ''}${c.id === 'docs' || c.id === 'medical' ? ' line' : ''}`);
+  s.style.setProperty('--g', c.g); s.setAttribute('aria-labelledby', 'h-' + c.id);
+  s.innerHTML = `<div class="head"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="${c.icon}"/></svg><h2 id="h-${c.id}">${c.name}</h2><span class="sub"></span></div><ul class="items"></ul>`;
+  subs[c.id] = s.querySelector('.sub'); layer(c.id, c.c, c.t);
+  for (const [name, g] of c.items) {
+    const li = el('li');
+    li.innerHTML = `<label><input type="checkbox"><span>${box}<b>${name}</b><i>${g} g</i></span></label>`;
+    const f = inputs[name] = li.querySelector('input'); f.checked = false; f.autocomplete = 'off';
+    f.addEventListener('change', () => { f.checked ? has.add(name) : has.delete(name); draw(); });
+    s.querySelector('ul').append(li); blocks[name] = block(layers[c.id], name);
+  }
+  pair.append(s);
+});
+
+const say = (e, s) => { if (e.textContent !== s) e.textContent = s; };
+function setSex(k) { sex = k; if (!kgTouched) kg = SEX[k].kg; $('#kg').value = kg; draw(); }
+
+function draw() {
+  const sum = total(), limit = sex ? SEX[sex].limit : 15000, over = sex ? sum - limit : 0;
+  const miss = missing(), names = miss.map(m => m.name).join('、');
+  const empty = !has.size && !bottles;
+  let s, a, b, chips;
+  if (!sex) { s = 'start'; a = '先選性別'; b = '才知道你最多背幾公斤。'; chips = Object.keys(SEX).map(k => ({ text: SEX[k].name, go: () => setSex(k) })); }
+  else if (over > 0) { s = 'over'; a = `超重 ${show(over)} 公斤`; b = '建議拿掉這些，點一下就拿出來。' + (miss.length ? `另外還缺${names}。` : ''); chips = tooHeavy(over); }
+  else if (miss.length) { s = 'miss'; a = empty ? '包還是空的' : `還缺 ${miss.length} 樣`; b = empty ? '先放這些基本的，點一下就放進去。' : '點一下就放進去。'; chips = miss; }
+  else { s = 'ok'; a = '背得動，基本的都有了'; b = sum === limit ? '剛好到上限，不能再放了。' : `還能再放 ${left(limit - sum)} 公斤。`; chips = []; }
+
+  $('#pack').dataset.s = $('#dock').dataset.s = s;
+  say($('#vMain'), a); say($('#vSub'), b); say($('#dMain'), a);
+  $('#chips').replaceChildren(...chips.map(c => {
+    const x = el('button', '', c.text); x.type = 'button';
+    x.onclick = () => { c.go(); draw(); $('#vMain').focus({ preventScroll: true }); };
+    return x;
+  }));
+
+  say($('#sum'), show(sum)); say($('#dSum'), show(sum));
+  const cap = sex ? `上限 ${limit / 1000} 公斤` : '還沒選性別';
+  say($('#cap'), cap); say($('#dCap'), sex ? `/ ${limit / 1000} 公斤` : '公斤');
+  const scale = Math.max(limit, sum), pct = Math.min(100, sum / limit * 100);
+  $('#bar i').style.width = sum / scale * 100 + '%'; $('#bar u').style.left = limit / scale * 100 + '%';
+  $('#bar').setAttribute('aria-valuenow', Math.round(pct)); $('#bar').setAttribute('aria-valuetext', `${show(sum)} 公斤，${cap}`);
+  $('#dock i').style.width = pct + '%';
+
+  // 包內：滿到包口＝剛好上限。超過 128% 後整體等比縮，免得頂出畫面
+  const ratio = sum / limit, k = Math.min(1, 1.28 / ratio), h = g => g / limit * k * 100 + '%';
+  layers.base.style.height = h(BASE); layers.water.style.height = h(bottles * BOTTLE);
+  waterBlocks.forEach((x, i) => put(x, i < bottles ? BOTTLE : 0));
+  for (const c of CATS) {
+    let n = 0;
+    for (const [name, g] of c.items) { const on = has.has(name); inputs[name].checked = on; put(blocks[name], on ? g : 0); if (on) n += g; }
+    layers[c.id].style.height = h(n); say(subs[c.id], n ? `約 ${show(n)} kg` : '估計重量');
+  }
+  $('#bag').style.setProperty('--sp', Math.max(0, ratio * k - 1));
+  say($('#lid'), !sex ? '避難包' : over > 0 ? '蓋不起來' : cap);
+
+  // 水
+  say($('#count'), String(bottles)); $('#less').disabled = !bottles; $('#more').disabled = bottles >= MAX;
+  if ($('#bottles').childElementCount !== bottles) $('#bottles').innerHTML = '<svg viewBox="0 0 28 74" preserveAspectRatio="xMidYMax meet"><use href="#bottle"/></svg>'.repeat(bottles);
+  $('#days').replaceChildren(kg ? dayCount() : '–', el('small', '', '天份'));
+  say($('#need'), kg ? `每天最少 ${(kg * PER_KG).toLocaleString('en-US')} ml` : '選性別後就會算');
+  for (const id of ['kg', 'kgLess', 'kgMore']) $('#' + id).disabled = !kg;
+  if (kg) { $('#kgLess').disabled = kg <= 30; $('#kgMore').disabled = kg >= 150; }
+  document.querySelectorAll('[data-sex]').forEach(x => x.setAttribute('aria-pressed', x.dataset.sex === sex));
+
+  $('#copy').disabled = !sex || empty; $('#clear').disabled = empty;
+  say($('#said'), '');
+  const lines = [`我的避難包 ${show(sum)} 公斤（${sex ? SEX[sex].name : ''}上限 ${limit / 1000} 公斤）`];
+  if (bottles) lines.push(`水：${bottles} 瓶，${dayCount()} 天份`);
+  for (const c of CATS) { const l = c.items.map(i => i[0]).filter(n => has.has(n)); if (l.length) lines.push(`${c.name}：${l.join('、')}`); }
+  lines.push(over > 0 ? `超重 ${show(over)} 公斤` : miss.length ? `還缺：${names}` : '背得動，基本的都有了');
+  if (over > 0 && miss.length) lines.push(`還缺：${names}`);
+  lines.push('清單以外，你一定會塞哪一樣？');
+  out = lines.join('\n');
+}
+
+document.querySelectorAll('[data-sex]').forEach(b => { b.onclick = () => setSex(b.dataset.sex); });
+$('#less').onclick = () => { bottles = Math.max(0, bottles - 1); draw(); };
+$('#more').onclick = () => { bottles = Math.min(MAX, bottles + 1); draw(); };
+const setKg = v => { kg = Math.min(150, Math.max(30, v)); kgTouched = true; draw(); };
+$('#kgLess').onclick = () => { setKg(kg - 1); $('#kg').value = kg; };
+$('#kgMore').onclick = () => { setKg(kg + 1); $('#kg').value = kg; };
+$('#kg').addEventListener('input', () => { const v = Number($('#kg').value.normalize('NFKC').replace(/\D/g, '')); if (v >= 30 && v <= 150) setKg(v); }); // 打到一半先不算
+$('#kg').addEventListener('blur', () => { const v = Number($('#kg').value.normalize('NFKC').replace(/\D/g, '')); if (v && v !== kg) setKg(v); $('#kg').value = kg; });
+$('#kg').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) $('#kg').blur(); });
+$('#clear').onclick = () => { has.clear(); bottles = 0; draw(); $('#vMain').focus({ preventScroll: true }); };
+$('#copy').onclick = async () => {
+  const s = out; let ok = false;
+  try { await navigator.clipboard.writeText(s); ok = true; } catch {
+    const a = el('textarea'); a.value = s; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch {} a.remove(); $('#copy').focus({ preventScroll: true });
+  }
+  if (s === out) say($('#said'), ok ? '已複製，可以直接貼上。' : `沒辦法自動複製，請長按選取：\n${s}`);
+};
+
+let seen = false, typing = false;
+const dock = () => $('#dock').classList.toggle('away', seen || typing);
+new IntersectionObserver(([e]) => { seen = e.isIntersecting || e.boundingClientRect.top < 0; dock(); }, { rootMargin: '0px 0px -150px 0px' }).observe($('#pack'));
+$('#kg').addEventListener('focus', () => { typing = true; dock(); });
+$('#kg').addEventListener('blur', () => { typing = false; dock(); });
+$('#dock').onclick = () => (sex ? $('#pack') : $('#sex')).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+
+$('#kg').value = '';
+draw();
+})();
+</script>
+</body>
+</html>
